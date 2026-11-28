@@ -28,6 +28,9 @@ interface AuthContextType {
   changePinWithOtp?: (currentPin: string, otp: string, newPin: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  updateProfile?: (data: { fullName?: string; email?: string }) => Promise<UserResponse>;
+  uploadProfilePhoto?: (file: File) => Promise<UserResponse>;
+  deleteProfilePhoto?: () => Promise<UserResponse>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -249,6 +252,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await applyAuthenticatedSession(tokens);
   };
 
+  const updateProfile = async (data: { fullName?: string; email?: string }): Promise<UserResponse> => {
+    const updated = await endpoints.auth.updateProfile(data);
+    setUser(updated);
+    return updated;
+  };
+
+  const uploadProfilePhoto = async (file: File): Promise<UserResponse> => {
+    const updated = await endpoints.auth.uploadProfilePhoto(file);
+    setUser(updated);
+    return updated;
+  };
+
+  const deleteProfilePhoto = async (): Promise<UserResponse> => {
+    const updated = await endpoints.auth.deleteProfilePhoto();
+    setUser(updated);
+    return updated;
+  };
+
   const logout = async () => {
     try {
       await endpoints.auth.logout();
@@ -289,6 +310,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         changePinWithOtp,
         logout,
         refreshUser,
+        updateProfile,
+        uploadProfilePhoto,
+        deleteProfilePhoto,
       }}
     >
       {children}
@@ -336,6 +360,27 @@ const defaultAuthContext: AuthContextType = {
   changePinWithOtp: async () => {},
   logout: async () => {},
   refreshUser: async () => {},
+  updateProfile: async () => ({
+    id: "",
+    mobileNumber: "",
+    phoneVerified: false,
+    status: "ACTIVE",
+    createdAt: "",
+  }),
+  uploadProfilePhoto: async () => ({
+    id: "",
+    mobileNumber: "",
+    phoneVerified: false,
+    status: "ACTIVE",
+    createdAt: "",
+  }),
+  deleteProfilePhoto: async () => ({
+    id: "",
+    mobileNumber: "",
+    phoneVerified: false,
+    status: "ACTIVE",
+    createdAt: "",
+  }),
 };
 
 export const useAuth = () => {

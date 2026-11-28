@@ -29,6 +29,7 @@ export interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined | null>;
   skipAuth?: boolean;
   skipTenant?: boolean;
+  responseType?: "json" | "blob";
 }
 
 export const DEV_TUNNEL_FALLBACK_URL = "https://girvasa-backend-dev.onrender.com/api/v1";
@@ -263,12 +264,16 @@ export class ApiClient {
       }
     }
 
+    const isFormData = typeof FormData !== "undefined" && customConfig.body instanceof FormData;
     const requestHeaders: Record<string, string> = {
-      "Content-Type": "application/json",
-      Accept: "application/json",
+      Accept: options.responseType === "blob" ? "*/*" : "application/json",
       "X-Request-Id": this.generateRequestId(),
       "X-Tunnel-Skip-Anti-Phishing-Page": "true",
     };
+
+    if (!isFormData) {
+      requestHeaders["Content-Type"] = "application/json";
+    }
 
     if (!skipAuth) {
       const token = tokenStorage.getAccessToken();
@@ -437,6 +442,10 @@ export class ApiClient {
       return {} as T;
     }
 
+    if (response.ok && options?.responseType === "blob") {
+      return (await response.blob()) as unknown as T;
+    }
+
     let payload: any;
     const contentType = response.headers.get("content-type") || "";
 
@@ -495,11 +504,24 @@ export class ApiClient {
     return this.request<T>(endpoint, { ...options, method: "GET" });
   }
 
+  getBlob(endpoint: string, options?: RequestOptions): Promise<Blob> {
+    return this.request<Blob>(endpoint, { ...options, method: "GET", responseType: "blob" });
+  }
+
   post<T>(endpoint: string, body?: any, options?: RequestOptions): Promise<T> {
+    const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
     return this.request<T>(endpoint, {
       ...options,
       method: "POST",
-      body: body ? JSON.stringify(body) : undefined,
+      body: isFormData ? body : body ? JSON.stringify(body) : undefined,
+    });
+  }
+
+  postFormData<T>(endpoint: string, formData: FormData, options?: RequestOptions): Promise<T> {
+    return this.request<T>(endpoint, {
+      ...options,
+      method: "POST",
+      body: formData,
     });
   }
 
