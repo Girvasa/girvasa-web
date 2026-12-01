@@ -19,8 +19,8 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useProfileAvatarUrl } from "@/lib/auth/useProfileAvatarUrl";
 import { useTenant } from "@/lib/tenant/TenantContext";
-import { endpoints } from "@/lib/api/endpoints";
 import { formatDate } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/common/WhatsAppIcon";
 
@@ -39,7 +39,7 @@ export default function ProfilePage() {
   } = useAuth();
   const { currentSociety } = useTenant();
 
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const avatarUrl = useProfileAvatarUrl(user?.profileImageKey);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editFullName, setEditFullName] = useState("");
   const [editEmail, setEditEmail] = useState("");
@@ -61,44 +61,6 @@ export default function ProfilePage() {
   const [isUpdatingPin, setIsUpdatingPin] = useState(false);
   const [pinError, setPinError] = useState<string | null>(null);
   const [pinSuccess, setPinSuccess] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    let objectUrlToRevoke: string | null = null;
-
-    if (!user?.profileImageKey) {
-      setAvatarUrl((prev) => {
-        if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
-        return null;
-      });
-      return;
-    }
-
-    endpoints.auth
-      .getProfilePhotoBlob()
-      .then((blob) => {
-        if (!active || !blob || blob.size === 0) return;
-        objectUrlToRevoke = URL.createObjectURL(blob);
-        setAvatarUrl((prev) => {
-          if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
-          return objectUrlToRevoke;
-        });
-      })
-      .catch(() => {
-        if (!active) return;
-        setAvatarUrl((prev) => {
-          if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
-          return null;
-        });
-      });
-
-    return () => {
-      active = false;
-      if (objectUrlToRevoke) {
-        URL.revokeObjectURL(objectUrlToRevoke);
-      }
-    };
-  }, [user?.profileImageKey]);
 
   useEffect(() => {
     return () => {

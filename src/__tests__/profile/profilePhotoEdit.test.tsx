@@ -5,6 +5,7 @@ import { AuthProvider } from "@/lib/auth/AuthContext";
 import { endpoints } from "@/lib/api/endpoints";
 import { tokenStorage } from "@/lib/auth/tokenStorage";
 import ProfilePage from "@/app/(dashboard)/profile/page";
+import { UserProfileMenu } from "@/components/layout/UserProfileMenu";
 
 vi.mock("@/lib/tenant/TenantContext", () => ({
   useTenant: () => ({
@@ -157,6 +158,55 @@ describe("Web ProfilePage Edit Profile & Profile Photo Flow", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Save Changes/i }));
     await waitFor(() => expect(deleteSpy).toHaveBeenCalledTimes(1));
+  });
+
+  it("renders profile photo from backend in UserProfileMenu header icon and reverts on removal", async () => {
+    tokenStorage.setAccessToken("web-jwt-token");
+    vi.spyOn(endpoints.auth, "getCurrentUser").mockResolvedValue({
+      id: "usr-1",
+      mobileNumber: "+919876543210",
+      phoneVerified: true,
+      fullName: "Aarav Sharma",
+      email: "aarav@example.com",
+      profileImageKey: "users/usr-1/avatar/mobile-photo.bin",
+      status: "ACTIVE",
+      createdAt: "2026-10-01T00:00:00Z",
+    });
+    const getPhotoSpy = vi.spyOn(endpoints.auth, "getProfilePhotoBlob").mockResolvedValue(
+      new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: "image/png" })
+    );
+    const deleteSpy = vi.spyOn(endpoints.auth, "deleteProfilePhoto").mockResolvedValue({
+      id: "usr-1",
+      mobileNumber: "+919876543210",
+      phoneVerified: true,
+      fullName: "Aarav Sharma",
+      email: "aarav@example.com",
+      profileImageKey: null,
+      status: "ACTIVE",
+      createdAt: "2026-10-01T00:00:00Z",
+    });
+
+    render(
+      <AuthProvider>
+        <UserProfileMenu />
+        <ProfilePage />
+      </AuthProvider>
+    );
+
+    await waitFor(() => expect(getPhotoSpy).toHaveBeenCalled());
+    const avatars = await screen.findAllByAltText("Aarav Sharma profile photo");
+    expect(avatars.length).toBeGreaterThanOrEqual(2);
+    expect(avatars[0]).toHaveAttribute("src", "blob:mock-preview-url");
+
+    // Open Edit Profile -> Remove Photo -> Save Changes clears top-bar header icon too
+    fireEvent.click(screen.getByRole("button", { name: /Edit Profile/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Remove Photo/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Save Changes/i }));
+
+    await waitFor(() => expect(deleteSpy).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.queryByAltText("Aarav Sharma profile photo")).not.toBeInTheDocument()
+    );
   });
 });
 
