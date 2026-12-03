@@ -54,11 +54,11 @@ jobs:
       - name: Run unit & integration tests
         run: npm test
 
-      - name: Build production Next.js standalone application
+      - name: Build Next.js standalone application
         env:
           NEXT_TELEMETRY_DISABLED: 1
           NODE_ENV: production
-          NEXT_PUBLIC_API_URL: https://girvasa-backend-dev.onrender.com/api/v1
+          NEXT_PUBLIC_API_URL: "${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && (vars.PROD_NEXT_PUBLIC_API_URL || 'https://api.girvasa.io/api/v1') || (vars.DEV_NEXT_PUBLIC_API_URL || 'https://girvasa-backend-dev.onrender.com/api/v1') }}"
         run: npm run build
 
       - name: Verify standalone build output

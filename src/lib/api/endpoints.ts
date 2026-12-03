@@ -158,6 +158,15 @@ export const endpoints = {
       });
     },
     getCurrentUser: () => api.get<UserResponse>("/auth/me", { skipTenant: true }),
+    updateProfile: (data: { fullName?: string; email?: string; profileImageKey?: string }) =>
+      api.patch<UserResponse>("/auth/me", data, { skipTenant: true }),
+    uploadProfilePhoto: (file: File) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      return api.postFormData<UserResponse>("/auth/me/photo", formData, { skipTenant: true });
+    },
+    getProfilePhotoBlob: () => api.getBlob("/auth/me/photo", { skipTenant: true }),
+    deleteProfilePhoto: () => api.delete<UserResponse>("/auth/me/photo", { skipTenant: true }),
   },
 
   // Tenant / Societies
