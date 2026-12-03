@@ -1,6 +1,12 @@
 export type MembershipStatus = "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "TERMINATED";
 export type SocietyStatus = "ACTIVE" | "ONBOARDING" | "SUSPENDED" | "ARCHIVED";
 
+export interface OwnedUnitSummary {
+  unitId: string;
+  unitNumber: string;
+  unitName: string;
+}
+
 export interface UserSocietyMembership {
   societyId: string;
   societyCode: string;
@@ -8,6 +14,9 @@ export interface UserSocietyMembership {
   roles: string[];
   membershipStatus: MembershipStatus;
   joinedAt: string;
+  unitId?: string | null;
+  unitName?: string | null;
+  ownedUnits?: OwnedUnitSummary[];
 }
 
 export interface CurrentSocietyContext {

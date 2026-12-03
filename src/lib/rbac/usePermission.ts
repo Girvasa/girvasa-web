@@ -40,8 +40,9 @@ export function usePermission() {
 
       // 3. Module-by-module evaluation for Society Admin & Accountant
       switch (moduleKey) {
-        // Universal dashboard for authorized web users
+        // Universal dashboard & personal own-flat dues (single-role support for Admin & Accountant)
         case "dashboard":
+        case "my_dues":
           return isWebAuthorized;
 
         // Society Operations & Governance (Society Admin / Secretary ONLY)
