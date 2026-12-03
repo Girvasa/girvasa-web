@@ -21,7 +21,17 @@ import {
 import { CurrentSocietyContext, UserSocietyMembership } from "@/types/tenant";
 import { BuildingResponse, UnitResponse, WingResponse } from "@/types/structure";
 import { MemberResponse, CreateMemberRequest } from "@/types/member";
-import { BillDetailResponse, BillSummaryResponse } from "@/types/billing";
+import {
+  BillDetailResponse,
+  BillingPeriodResponse,
+  BillingPeriodStatus,
+  BillingPreviewResponse,
+  BillingRunResponse,
+  BillSummaryResponse,
+  ChargeHeadResponse,
+  CreateBillingPeriodRequest,
+  UpdateBillingPeriodRequest,
+} from "@/types/billing";
 import {
   PaymentCreateRequest,
   PaymentDetailResponse,
@@ -258,16 +268,31 @@ export const endpoints = {
     }) => api.get<BillSummaryResponse[]>("/billing/bills", { params }),
     getBill: (billId: string) =>
       api.get<BillDetailResponse>(`/billing/bills/${billId}`),
-    getBillingPeriods: () =>
-      api.get<any[]>("/billing/periods"),
+    getBillingPeriods: (status?: BillingPeriodStatus) =>
+      api.get<BillingPeriodResponse[]>("/billing/periods", {
+        params: status ? { status } : undefined,
+      }),
+    createBillingPeriod: (data: CreateBillingPeriodRequest) =>
+      api.post<BillingPeriodResponse>("/billing/periods", data),
+    updateBillingPeriod: (periodId: string, data: UpdateBillingPeriodRequest) =>
+      api.patch<BillingPeriodResponse>(`/billing/periods/${periodId}`, data),
+    previewCalculation: (unitId: string, chargeHeadIds?: string[]) =>
+      api.post<BillingPreviewResponse>(
+        "/billing/preview-calculation",
+        chargeHeadIds && chargeHeadIds.length > 0 ? { unitId, chargeHeadIds } : { unitId }
+      ),
     generateBills: (billingPeriodId: string) =>
-      api.post<any>(`/billing/periods/${billingPeriodId}/generate-bills`, {}),
+      api.post<BillingRunResponse>(`/billing/periods/${billingPeriodId}/generate-bills`, {}),
+    getBillingRuns: (billingPeriodId?: string) =>
+      api.get<BillingRunResponse[]>("/billing/runs", {
+        params: billingPeriodId ? { billingPeriodId } : undefined,
+      }),
     getChargeHeads: (params?: { includeInactive?: boolean }) =>
-      api.get<any[]>("/billing/charge-heads", { params }),
+      api.get<ChargeHeadResponse[]>("/billing/charge-heads", { params }),
     createChargeHead: (data: any) =>
-      api.post<any>("/billing/charge-heads", data),
+      api.post<ChargeHeadResponse>("/billing/charge-heads", data),
     updateChargeHead: (chargeHeadId: string, data: any) =>
-      api.patch<any>(`/billing/charge-heads/${chargeHeadId}`, data),
+      api.patch<ChargeHeadResponse>(`/billing/charge-heads/${chargeHeadId}`, data),
   },
 
   // Payments
