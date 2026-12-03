@@ -3,6 +3,10 @@ import React from "react";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import BillingPage from "@/app/(dashboard)/billing/page";
 import { BillGenerationWizardModal } from "@/components/billing/BillGenerationWizardModal";
+import {
+  getBillingCollectionInfo,
+  suggestNextBillingPeriod,
+} from "@/lib/billing/cycleUtils";
 import * as usePermissionModule from "@/lib/rbac/usePermission";
 import * as TenantContextModule from "@/lib/tenant/TenantContext";
 import { endpoints } from "@/lib/api/endpoints";
@@ -491,5 +495,89 @@ describe("Web Bill Generation Wizard", () => {
 
     expect(onBillsGenerated).not.toHaveBeenCalled();
     expect(within(modal).getByRole("button", { name: /Generate Bills Now/i })).toBeDefined();
+  });
+
+  it("defaults empty period suggestion to previous completed month and displays postpaid collection cycle", async () => {
+    mockPermissionContext({
+      roles: ["ACCOUNTANT"],
+      permissions: ["billing.view", "billing.create"],
+      canAccessBilling: true,
+      isAccountant: true,
+    });
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-03T10:00:00Z"));
+    try {
+      expect(suggestNextBillingPeriod([], new Date("2026-12-03T10:00:00Z"))).toEqual({
+        name: "November 2026",
+        periodStart: "2026-11-01",
+        periodEnd: "2026-11-30",
+        dueDate: "2026-12-15",
+      });
+
+      const novemberPostpaid: BillingPeriodResponse = {
+        id: "bp-nov",
+        societyId: "soc-1",
+        name: "November 2026",
+        periodStart: "2026-11-01",
+        periodEnd: "2026-11-30",
+        dueDate: "2026-12-15",
+        status: "OPEN",
+        version: 1,
+      };
+      expect(getBillingCollectionInfo(novemberPostpaid).cycleHeadline).toBe(
+        "Collection Cycle: December 2026 (Bill for November 2026)"
+      );
+
+      // 1. When no periods exist in December 2026, wizard prefills November 2026 with due date 2026-12-15
+      vi.spyOn(endpoints.billing, "getBillingPeriods").mockResolvedValue([]);
+      vi.spyOn(endpoints.billing, "getChargeHeads").mockResolvedValue(sampleChargeHeads);
+      vi.spyOn(endpoints.structure, "getUnits").mockResolvedValue(sampleUnits as any);
+
+      const { unmount: unmountWizard } = render(
+        <BillGenerationWizardModal
+          isOpen={true}
+          onClose={vi.fn()}
+          onBillsGenerated={vi.fn()}
+        />
+      );
+
+      await waitFor(() => {
+        const dialog = screen.getByRole("dialog");
+        expect(
+          (within(dialog).getByLabelText(/Period Name/i) as HTMLInputElement).value
+        ).toBe("November 2026");
+      });
+
+      const dialog = screen.getByRole("dialog");
+      expect((within(dialog).getByLabelText(/Start Date/i) as HTMLInputElement).value).toBe(
+        "2026-11-01"
+      );
+      expect((within(dialog).getByLabelText(/End Date/i) as HTMLInputElement).value).toBe(
+        "2026-11-30"
+      );
+      expect(
+        (within(dialog).getByLabelText(/Payment Due Date/i) as HTMLInputElement).value
+      ).toBe("2026-12-15");
+      unmountWizard();
+
+      // 2. When November 2026 period (due Dec 15) is OPEN, banner shows December 2026 Collection Cycle
+      vi.spyOn(endpoints.billing, "getBills").mockResolvedValue([]);
+      vi.spyOn(endpoints.billing, "getBillingPeriods").mockResolvedValue([novemberPostpaid]);
+      vi.spyOn(endpoints.billing, "getBillingRuns").mockResolvedValue([]);
+
+      render(<BillingPage />);
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(/Collection Cycle: December 2026 \(Bill for November 2026\)/i)
+        ).toBeDefined();
+      });
+      expect(
+        screen.getByText(/Service Period: 01 Nov 2026 – 30 Nov 2026 • Due Date: 15 Dec 2026/i)
+      ).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
