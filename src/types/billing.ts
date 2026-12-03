@@ -1,4 +1,22 @@
-export type BillStatus = "DRAFT" | "PENDING" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "CANCELLED";
+export type BillStatus =
+  | "DRAFT"
+  | "GENERATED"
+  | "APPROVED"
+  | "PUBLISHED"
+  | "PENDING"
+  | "PARTIALLY_PAID"
+  | "PAID"
+  | "OVERDUE"
+  | "CANCELLED";
+
+export type BillingPeriodStatus = "UPCOMING" | "OPEN" | "CLOSED";
+export type ChargeCalculationType = "FIXED_AMOUNT" | "PER_SQFT" | "PER_UNIT";
+export type BillingRunStatus =
+  | "REQUESTED"
+  | "RUNNING"
+  | "COMPLETED"
+  | "COMPLETED_WITH_ERRORS"
+  | "FAILED";
 
 export interface BillLineItem {
   id: string;
@@ -18,9 +36,12 @@ export interface BillSummaryResponse {
   buildingName: string;
   billNumber: string;
   billingPeriodId: string;
-  periodName: string;
+  periodName?: string;
+  billingPeriodName?: string;
   subtotal: number;
-  taxAmount: number;
+  taxAmount?: number;
+  lateFee?: number;
+  adjustmentAmount?: number;
   totalAmount: number;
   paidAmount: number;
   outstandingAmount: number;
@@ -31,4 +52,90 @@ export interface BillSummaryResponse {
 
 export interface BillDetailResponse extends BillSummaryResponse {
   lineItems: BillLineItem[];
+}
+
+export interface BillingPeriodResponse {
+  id: string;
+  societyId: string;
+  name: string;
+  periodStart: string;
+  periodEnd: string;
+  dueDate: string;
+  status: BillingPeriodStatus;
+  version: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateBillingPeriodRequest {
+  name: string;
+  periodStart: string;
+  periodEnd: string;
+  dueDate?: string;
+}
+
+export interface UpdateBillingPeriodRequest {
+  name?: string;
+  periodStart?: string;
+  periodEnd?: string;
+  dueDate?: string;
+  status?: BillingPeriodStatus;
+  version?: number;
+}
+
+export interface ChargeHeadResponse {
+  id: string;
+  societyId?: string;
+  code: string;
+  name: string;
+  description?: string;
+  calculationType: ChargeCalculationType;
+  rate: number;
+  status: "ACTIVE" | "INACTIVE";
+  displayOrder?: number;
+  isMandatory?: boolean;
+  applicableUnitType?: string | null;
+  effectiveFrom: string;
+  effectiveTo?: string | null;
+  version?: number;
+}
+
+export interface BillingLineItemPreview {
+  chargeHeadId: string;
+  chargeHeadCode: string;
+  chargeHeadName: string;
+  calculationType: ChargeCalculationType;
+  quantity: number;
+  unitRate: number;
+  amount: number;
+}
+
+export interface BillingPreviewResponse {
+  unitId: string;
+  unitNumber: string;
+  buildingName: string;
+  areaSqft: number | null;
+  currency: string;
+  lineItems: BillingLineItemPreview[];
+  totalAmount: number;
+}
+
+export interface BillingRunResponse {
+  id: string;
+  societyId: string;
+  billingPeriodId: string;
+  billingPeriodName: string;
+  runNumber: string;
+  status: BillingRunStatus;
+  requestedBy?: string | null;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  totalUnits: number;
+  eligibleUnits: number;
+  generatedBills: number;
+  skippedUnits: number;
+  failedUnits: number;
+  totalAmount: number;
+  errorSummary?: string | null;
+  createdAt: string;
 }
