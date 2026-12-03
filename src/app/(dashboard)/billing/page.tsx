@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import {
   Receipt,
   Search,
@@ -32,10 +33,42 @@ import {
   CheckSquare,
   Square,
 } from "lucide-react";
+import { AccessDenied } from "@/components/common/AccessDenied";
 import { Modal } from "@/components/common/Modal";
+import { BillGenerationWizardModal } from "@/components/billing/BillGenerationWizardModal";
 import { endpoints } from "@/lib/api/endpoints";
+import { usePermission } from "@/lib/rbac/usePermission";
 import { useTenant } from "@/lib/tenant/TenantContext";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import {
+  BillSummaryResponse,
+  BillingPeriodResponse,
+  BillingRunResponse,
+  ChargeHeadResponse,
+} from "@/types/billing";
+
+function unwrapList<T>(raw: unknown): T[] {
+  if (Array.isArray(raw)) return raw as T[];
+  if (raw && typeof raw === "object") {
+    const obj = raw as { data?: unknown; content?: unknown };
+    if (Array.isArray(obj.data)) return obj.data as T[];
+    if (Array.isArray(obj.content)) return obj.content as T[];
+  }
+  return [];
+}
+
+function formatChargeHeadSubtitle(head: ChargeHeadResponse): string {
+  switch (head.calculationType) {
+    case "PER_SQFT":
+      return `${formatCurrency(head.rate ?? 0)} / sq.ft`;
+    case "FIXED_AMOUNT":
+      return `${formatCurrency(head.rate ?? 0)} flat per unit`;
+    case "PER_UNIT":
+      return `${formatCurrency(head.rate ?? 0)} per unit`;
+    default:
+      return formatCurrency(head.rate ?? 0);
+  }
+}
 
 interface LedgerRow {
   id: string;
@@ -56,6 +89,7 @@ interface LedgerRow {
   payDateSubtitle: string;
   status: "PAID" | "OVERDUE" | "CHQ_CLEARING";
   statusBadge: string;
+  periodName?: string;
   channelRef: string;
   receiptNumber?: string;
   isOverdue?: boolean;
@@ -63,19 +97,26 @@ interface LedgerRow {
 
 export default function BillingPage() {
   const { activeSocietyId } = useTenant();
+  const { canAccessModule, hasPermission, isPlatformSuperAdmin } = usePermission();
+  const canAccessBilling = canAccessModule("billing");
+  const canGenerateBills = isPlatformSuperAdmin || hasPermission("billing.create");
+
   const [search, setSearch] = useState("");
   const [wingFilter, setWingFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [channelFilter, setChannelFilter] = useState("all");
 
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState(3);
   const [selectedBill, setSelectedBill] = useState<LedgerRow | null>(null);
   const [isBillModalOpen, setIsBillModalOpen] = useState(false);
   const [isCollectModalOpen, setIsCollectModalOpen] = useState(false);
+  const [isWizardModalOpen, setIsWizardModalOpen] = useState(false);
   const [collectAmount, setCollectAmount] = useState("");
 
   const [ledger, setLedger] = useState<LedgerRow[]>([]);
+  const [periods, setPeriods] = useState<BillingPeriodResponse[]>([]);
+  const [chargeHeads, setChargeHeads] = useState<ChargeHeadResponse[]>([]);
+  const [latestRun, setLatestRun] = useState<BillingRunResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,12 +126,27 @@ export default function BillingPage() {
     setError(null);
     setLedger([]);
     try {
-      const data = await endpoints.billing.getBills();
-      if (data && Array.isArray(data)) {
+      const [billsRaw, periodsRaw, chargeHeadsRaw, runsRaw] = await Promise.all([
+        endpoints.billing.getBills(),
+        endpoints.billing.getBillingPeriods().catch(() => []),
+        endpoints.billing.getChargeHeads().catch(() => []),
+        endpoints.billing.getBillingRuns().catch(() => []),
+      ]);
+
+      const data = unwrapList<BillSummaryResponse>(billsRaw);
+      const periodList = unwrapList<BillingPeriodResponse>(periodsRaw);
+      const headList = unwrapList<ChargeHeadResponse>(chargeHeadsRaw);
+      const runList = unwrapList<BillingRunResponse>(runsRaw);
+
+      setPeriods(periodList);
+      setChargeHeads(headList);
+      setLatestRun(runList[0] ?? null);
+
+      if (data.length > 0) {
         const mapped: LedgerRow[] = data.map((b) => {
           const isPaid = b.status === "PAID";
           const isOverdue = b.status === "OVERDUE";
-          const total = b.totalAmount || (b.subtotal + (b.taxAmount || 0));
+          const total = b.totalAmount || b.subtotal + (b.taxAmount || 0);
           const maint = Math.round(b.subtotal * 0.7) || total;
           const sinking = Math.round(b.subtotal * 0.15) || 0;
           const repair = Math.round(b.subtotal * 0.15) || 0;
@@ -107,10 +163,11 @@ export default function BillingPage() {
             noc: 0,
             arrears: b.outstandingAmount > total ? b.outstandingAmount - total : 0,
             netPayable: total,
-            dueDate: b.dueDate ? formatDate(b.dueDate) : "15 Nov 2026",
+            dueDate: b.dueDate ? formatDate(b.dueDate) : "Due Date Pending",
             payDateSubtitle: isPaid ? "Paid & Reconciled" : isOverdue ? "Overdue Cutoff" : "Awaiting Settlement",
             status: isPaid ? "PAID" : isOverdue ? "OVERDUE" : "CHQ_CLEARING",
             statusBadge: b.status,
+            periodName: b.billingPeriodName || b.periodName,
             channelRef: b.billNumber || `BILL-${b.id.substring(0, 6)}`,
             receiptNumber: isPaid ? `#REC-${b.billNumber || b.id.substring(0, 4)}` : undefined,
             isOverdue,
@@ -129,8 +186,28 @@ export default function BillingPage() {
   }, [activeSocietyId]);
 
   useEffect(() => {
-    fetchLiveBills();
-  }, [fetchLiveBills]);
+    if (canAccessBilling) {
+      fetchLiveBills();
+    } else {
+      setIsLoading(false);
+    }
+  }, [canAccessBilling, fetchLiveBills]);
+
+  if (!canAccessBilling) {
+    return (
+      <AccessDenied message="You do not have permission to access billing and collection records for this society." />
+    );
+  }
+
+  const openPeriod = periods.find((p) => p.status === "OPEN") ?? null;
+  const displayPeriod = openPeriod ?? periods[0] ?? null;
+  const activeChargeHeads = chargeHeads.filter((head) => head.status === "ACTIVE");
+  const step1Done = Boolean(openPeriod);
+  const step2Done = activeChargeHeads.length > 0;
+  const step4Done =
+    Boolean(latestRun && latestRun.status === "COMPLETED" && latestRun.generatedBills > 0) ||
+    (step1Done && ledger.length > 0);
+  const step3Done = step1Done && step2Done && step4Done;
 
   const filteredRows = ledger.filter((row) => {
     if (wingFilter === "wing-a" && !row.unit.startsWith("A")) return false;
@@ -213,24 +290,23 @@ export default function BillingPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <a
+          <Link
             href="/settings"
             className="h-10 px-3.5 bg-white text-slate-800 hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold shadow-sm transition-colors flex items-center gap-1.5"
           >
             <Sliders className="w-4 h-4 text-slate-500" />
             <span>Billing Settings &amp; Formulae</span>
-          </a>
-          <button
-            type="button"
-            onClick={() => {
-              const el = document.getElementById("wizard-banner");
-              if (el) el.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="h-10 px-4 bg-[#070235] text-white hover:bg-[#1e1b4b] rounded-xl text-xs font-semibold shadow-md transition-all flex items-center gap-1.5"
-          >
-            <Play className="w-4 h-4 fill-white" />
-            <span>+ Run Bill Generation Wizard</span>
-          </button>
+          </Link>
+          {canGenerateBills && (
+            <button
+              type="button"
+              onClick={() => setIsWizardModalOpen(true)}
+              className="h-10 px-4 bg-[#070235] text-white hover:bg-[#1e1b4b] rounded-xl text-xs font-semibold shadow-md transition-all flex items-center gap-1.5"
+            >
+              <Play className="w-4 h-4 fill-white" />
+              <span>+ Run Bill Generation Wizard</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -380,7 +456,7 @@ export default function BillingPage() {
         </div>
       </div>
 
-      {/* 3. Stepped Bill Generation Preview Engine / Control Panel Banner (Stitch Design) */}
+      {/* 3. Stepped Bill Generation Preview Engine / Control Panel Banner (Live State) */}
       <div
         id="wizard-banner"
         className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 flex flex-col gap-4 relative overflow-hidden"
@@ -391,99 +467,177 @@ export default function BillingPage() {
               <Receipt className="w-6 h-6" />
             </div>
             <div className="flex flex-col">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-base font-bold text-[#070235]">
-                  Active Cycle: November 2026 Invoicing
+                  {displayPeriod
+                    ? `Active Cycle: ${displayPeriod.name}`
+                    : "No Active Billing Cycle"}
                 </span>
-                <span className="px-2 py-0.5 rounded-lg bg-[#86f2e4]/30 text-[#006f66] text-xs font-semibold">
-                  Calculations Verified
+                <span
+                  className={`px-2 py-0.5 rounded-lg text-xs font-semibold ${
+                    displayPeriod?.status === "OPEN"
+                      ? "bg-[#86f2e4]/30 text-[#006f66]"
+                      : displayPeriod
+                      ? "bg-amber-100 text-amber-800"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {displayPeriod ? displayPeriod.status : "SETUP REQUIRED"}
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Billing Period: 01 Nov 2026 – 30 Nov 2026 • Due Date: 15 Nov 2026 (Grace Till 21 Nov 2026)
+                {displayPeriod
+                  ? `Billing Period: ${formatDate(displayPeriod.periodStart)} – ${formatDate(
+                      displayPeriod.periodEnd
+                    )} • Due Date: ${formatDate(displayPeriod.dueDate)}`
+                  : "Create and open a billing period in the wizard to preview unit charges and generate society bills."}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2.5">
             <span className="text-xs text-[#006a61] font-semibold flex items-center gap-1 bg-[#86f2e4]/30 px-3 py-1.5 rounded-xl">
-              <CheckCircle2 className="w-4 h-4" />
-              164 Unit Calculations Staged • 0 Anomalies
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              {latestRun
+                ? `${latestRun.generatedBills} Bills Generated • ${latestRun.failedUnits} Failed (${formatCurrency(
+                    latestRun.totalAmount
+                  )})`
+                : ledger.length > 0
+                ? `${ledger.length} Bills Loaded • ${activeChargeHeads.length} Active Charge Heads`
+                : `${activeChargeHeads.length} Active Charge Heads Configured`}
             </span>
           </div>
         </div>
 
-        {/* Applied Bye-Law Formula Indicators */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-[#f2f3ff] p-4 rounded-xl text-xs">
-          <div className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#070235] shrink-0 mt-0.5" />
-            <div className="flex flex-col">
-              <span className="font-bold text-slate-900">Base Maintenance Charge</span>
-              <span className="text-slate-500">₹2.50 / sq.ft on built-up carpet area</span>
-            </div>
+        {/* Active Charge Heads Breakdown */}
+        {activeChargeHeads.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-[#f2f3ff] p-4 rounded-xl text-xs">
+            {activeChargeHeads.slice(0, 4).map((head) => (
+              <div key={head.id} className="flex items-start gap-2">
+                <Check className="w-4 h-4 text-[#070235] shrink-0 mt-0.5" />
+                <div className="flex flex-col">
+                  <span className="font-bold text-slate-900">{head.name}</span>
+                  <span className="text-slate-500">{formatChargeHeadSubtitle(head)}</span>
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#070235] shrink-0 mt-0.5" />
-            <div className="flex flex-col">
-              <span className="font-bold text-slate-900">Statutory Sinking Fund</span>
-              <span className="text-slate-500">0.25% of flat construction valuation</span>
-            </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 px-4 py-3 rounded-xl text-xs text-amber-800">
+            <span>
+              No active charge heads found for this society. Configure charge heads before running batch billing.
+            </span>
+            <Link href="/settings" className="font-bold underline hover:text-amber-950">
+              Configure in Settings
+            </Link>
           </div>
-          <div className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#070235] shrink-0 mt-0.5" />
-            <div className="flex flex-col">
-              <span className="font-bold text-slate-900">Parking Slot Levies</span>
-              <span className="text-slate-500">₹350/4-Wheeler • ₹100/2-Wheeler (RFID)</span>
-            </div>
-          </div>
-          <div className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#070235] shrink-0 mt-0.5" />
-            <div className="flex flex-col">
-              <span className="font-bold text-slate-900">Non-Occupancy &amp; Penalties</span>
-              <span className="text-slate-500">10% of service charge for rented units</span>
-            </div>
-          </div>
-        </div>
+        )}
 
         {/* Stepped Wizard Visual Ribbon */}
         <div className="flex flex-col lg:flex-row items-center justify-between gap-3 pt-2">
           <div className="flex items-center gap-3 w-full lg:w-3/4">
             {/* Step 1 */}
             <div className="flex items-center gap-1.5 shrink-0">
-              <div className="h-6 w-6 rounded-full bg-[#006a61] text-white flex items-center justify-center text-xs font-bold">
-                ✓
+              <div
+                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                  step1Done
+                    ? "bg-[#006a61] text-white"
+                    : "bg-[#070235] text-white"
+                }`}
+              >
+                {step1Done ? "✓" : "1"}
               </div>
-              <span className="text-xs text-slate-900 font-semibold">1. Data Ingestion &amp; Area Sync</span>
+              <span
+                className={`text-xs font-semibold ${
+                  step1Done ? "text-slate-900" : "text-[#070235] font-bold"
+                }`}
+              >
+                1. Billing Period
+              </span>
             </div>
-            <div className="flex-1 h-0.5 bg-[#006a61]"></div>
+            <div className={`flex-1 h-0.5 ${step1Done ? "bg-[#006a61]" : "bg-slate-200"}`} />
 
             {/* Step 2 */}
             <div className="flex items-center gap-1.5 shrink-0">
-              <div className="h-6 w-6 rounded-full bg-[#006a61] text-white flex items-center justify-center text-xs font-bold">
-                ✓
+              <div
+                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                  step2Done
+                    ? "bg-[#006a61] text-white"
+                    : step1Done
+                    ? "bg-[#070235] text-white"
+                    : "bg-slate-200 text-slate-500"
+                }`}
+              >
+                {step2Done ? "✓" : "2"}
               </div>
-              <span className="text-xs text-slate-900 font-semibold">2. Rate Matrix Application</span>
+              <span
+                className={`text-xs font-semibold ${
+                  step2Done
+                    ? "text-slate-900"
+                    : step1Done
+                    ? "text-[#070235] font-bold"
+                    : "text-slate-400"
+                }`}
+              >
+                2. Charge Heads &amp; Rates
+              </span>
             </div>
-            <div className="flex-1 h-0.5 bg-[#006a61]"></div>
+            <div className={`flex-1 h-0.5 ${step2Done ? "bg-[#006a61]" : "bg-slate-200"}`} />
 
             {/* Step 3 */}
             <div className="flex items-center gap-1.5 shrink-0">
-              <div className="h-6 w-6 rounded-full bg-[#070235] text-white flex items-center justify-center text-xs font-bold">
-                3
+              <div
+                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                  step3Done
+                    ? "bg-[#006a61] text-white"
+                    : step1Done && step2Done
+                    ? "bg-[#070235] text-white"
+                    : "bg-slate-200 text-slate-500"
+                }`}
+              >
+                {step3Done ? "✓" : "3"}
               </div>
-              <span className="text-xs text-[#070235] font-bold">3. Verification &amp; Preview</span>
+              <span
+                className={`text-xs font-semibold ${
+                  step3Done
+                    ? "text-slate-900"
+                    : step1Done && step2Done
+                    ? "text-[#070235] font-bold"
+                    : "text-slate-400"
+                }`}
+              >
+                3. Calculation Preview
+              </span>
             </div>
-            <div className="flex-1 h-0.5 bg-slate-200"></div>
+            <div className={`flex-1 h-0.5 ${step4Done ? "bg-[#006a61]" : "bg-slate-200"}`} />
 
             {/* Step 4 */}
-            <div className="flex items-center gap-1.5 shrink-0 text-slate-400">
-              <div className="h-6 w-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold">
-                4
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div
+                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                  step4Done
+                    ? "bg-[#006a61] text-white"
+                    : "bg-slate-200 text-slate-500"
+                }`}
+              >
+                {step4Done ? "✓" : "4"}
               </div>
-              <span className="text-xs">4. Bulk Dispatch &amp; BBPS Sync</span>
+              <span className={`text-xs ${step4Done ? "text-slate-900 font-semibold" : "text-slate-400"}`}>
+                4. Batch Generation
+              </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0 mt-2 lg:mt-0">
+            {canGenerateBills && (
+              <button
+                type="button"
+                onClick={() => setIsWizardModalOpen(true)}
+                className="h-9 px-3.5 bg-[#070235] text-white hover:bg-[#1e1b4b] rounded-xl text-xs font-semibold shadow-sm transition-colors flex items-center gap-1.5"
+              >
+                <Play className="w-3.5 h-3.5 fill-white" />
+                <span>Open Wizard</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -595,7 +749,9 @@ export default function BillingPage() {
             <p className="text-slate-400 text-xs mt-1 max-w-sm">
               {search || wingFilter !== "all" || statusFilter !== "all"
                 ? "No billing records match the active filter criteria."
-                : "No maintenance assessments have been issued for this cycle yet. Use '+ Run Bill Generation Wizard' above to generate bills."}
+                : canGenerateBills
+                ? "No maintenance assessments have been issued for this cycle yet. Use '+ Run Bill Generation Wizard' above to generate bills."
+                : "No maintenance assessments have been issued for this cycle yet."}
             </p>
           </div>
         ) : (
@@ -903,7 +1059,9 @@ export default function BillingPage() {
               </div>
               <div className="text-right">
                 <span className="text-[11px] text-slate-400 uppercase font-semibold">Cycle</span>
-                <div className="text-sm font-bold text-[#070235]">November 2026</div>
+                <div className="text-sm font-bold text-[#070235]">
+                  {selectedBill.periodName || displayPeriod?.name || "Current Cycle"}
+                </div>
                 <div className="text-slate-500">Due: {selectedBill.dueDate}</div>
               </div>
             </div>
@@ -1048,6 +1206,15 @@ export default function BillingPage() {
           </div>
         </form>
       </Modal>
+
+      <BillGenerationWizardModal
+        isOpen={isWizardModalOpen}
+        onClose={() => setIsWizardModalOpen(false)}
+        onBillsGenerated={async (run) => {
+          await fetchLiveBills();
+          setLatestRun(run);
+        }}
+      />
     </div>
   );
 }
