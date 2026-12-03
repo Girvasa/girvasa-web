@@ -30,6 +30,7 @@ import {
   BillSummaryResponse,
   ChargeHeadResponse,
   CreateBillingPeriodRequest,
+  MyBillingAccountResponse,
   UpdateBillingPeriodRequest,
 } from "@/types/billing";
 import {
@@ -234,6 +235,14 @@ export const endpoints = {
       api.get<UnitResponse>(`/units/${unitId}`),
     createUnit: (data: any) =>
       api.post<UnitResponse>("/units", data),
+    createUnitOccupant: (
+      unitId: string,
+      data: {
+        userId: string;
+        relationshipType: "OWNER" | "CO_OWNER" | "TENANT" | "RESIDENT";
+        isPrimary?: boolean;
+      }
+    ) => api.post<any>(`/units/${unitId}/occupants`, data),
   },
 
   // Residents / Members
@@ -261,10 +270,15 @@ export const endpoints = {
 
   // Billing
   billing: {
+    getMyAccount: (unitId?: string) =>
+      api.get<MyBillingAccountResponse>("/billing/my-account", {
+        params: unitId ? { unitId } : undefined,
+      }),
     getBills: (params?: {
       billingPeriodId?: string;
       unitId?: string;
       status?: string;
+      ownOnly?: boolean;
     }) => api.get<BillSummaryResponse[]>("/billing/bills", { params }),
     getBill: (billId: string) =>
       api.get<BillDetailResponse>(`/billing/bills/${billId}`),
@@ -303,6 +317,7 @@ export const endpoints = {
       method?: string;
       fromDate?: string;
       toDate?: string;
+      ownOnly?: boolean;
     }) => api.get<PaymentSummaryResponse[]>("/payments", { params }),
     getPayment: (paymentId: string) =>
       api.get<PaymentDetailResponse>(`/payments/${paymentId}`),

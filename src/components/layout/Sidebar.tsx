@@ -26,6 +26,7 @@ import {
   Activity,
   ShieldAlert,
   Siren,
+  Wallet,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,7 @@ const navGroups: NavGroup[] = [
   {
     items: [
       { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, moduleKey: "dashboard" },
+      { name: "My Flat & Dues", href: "/my-dues", icon: Wallet, moduleKey: "my_dues" },
     ],
   },
   {
