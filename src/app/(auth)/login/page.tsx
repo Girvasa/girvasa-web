@@ -14,6 +14,7 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  Smartphone,
 } from "lucide-react";
 import { GirvasaLogo } from "@/components/common/GirvasaLogo";
 import { Input } from "@/components/common/Input";
@@ -936,8 +937,16 @@ export default function LoginPage() {
           </div>
           <span className="hidden md:inline">Maharashtra Co-operative Societies Act 1960 Aligned</span>
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-400">
           <span>Girvasa Society OS</span>
+          <span>•</span>
+          <Link
+            href="/download"
+            className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-800 hover:underline transition-colors"
+          >
+            <Smartphone className="w-3 h-3" />
+            <span>Download Android App (Dev APK)</span>
+          </Link>
           <span>•</span>
           <span>&copy; {new Date().getFullYear()} Girvasa Technologies</span>
         </div>

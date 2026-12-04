@@ -67,6 +67,7 @@ import {
   RenewSubscriptionRequest,
 } from "@/types/subscription";
 import { PlatformWatchMetricsResponse } from "@/types/platform";
+import { AppDistributionMetadata } from "@/types/appDistribution";
 import {
   AppVersionConfig,
   FeatureFlagItem,
@@ -527,6 +528,15 @@ export const endpoints = {
       }
       return await response.blob();
     },
+  },
+
+  // Public App Distribution (APK / Store Metadata)
+  appDistribution: {
+    getLatest: (env: "dev" | "prod" = "dev") =>
+      api.get<AppDistributionMetadata>(`/public/app-distribution/latest?env=${env}`, {
+        skipAuth: true,
+        skipTenant: true,
+      }),
   },
 
   // Subscription & Self-Serve Onboarding

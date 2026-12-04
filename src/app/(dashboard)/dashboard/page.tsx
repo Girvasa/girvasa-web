@@ -20,6 +20,7 @@ import {
   Calendar,
   Sparkles,
   Eye,
+  Smartphone,
 } from "lucide-react";
 import Link from "next/link";
 import { useTenant } from "@/lib/tenant/TenantContext";
@@ -35,6 +36,7 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import { ErrorState } from "@/components/common/ErrorState";
 import { Modal } from "@/components/common/Modal";
+import { AppShareDownloadCard } from "@/components/common/AppShareDownloadCard";
 
 export default function DashboardPage() {
   const { currentSociety, activeSocietyId } = useTenant();
@@ -52,6 +54,7 @@ export default function DashboardPage() {
   // Tab state for Recent Maintenance Collections
   const [collectionTab, setCollectionTab] = useState<"ALL" | "PAID_TODAY" | "OVERDUE">("ALL");
   const [selectedVoucher, setSelectedVoucher] = useState<any | null>(null);
+  const [isShareAppModalOpen, setIsShareAppModalOpen] = useState(false);
 
   const fetchDashboard = useCallback(async () => {
     if (!activeSocietyId) return;
@@ -224,6 +227,14 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsShareAppModalOpen(true)}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition-all"
+            >
+              <Smartphone className="w-4 h-4" />
+              <span>Share App (APK)</span>
+            </button>
             <Link
               href="/billing"
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#107A48] hover:bg-[#0D623A] text-white text-xs font-semibold shadow-md transition-all"
@@ -251,7 +262,15 @@ export default function DashboardPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setIsShareAppModalOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-sm transition-all"
+            >
+              <Smartphone className="w-4 h-4 text-[#107A48]" />
+              <span>Share Mobile App</span>
+            </button>
             <Link
               href="/buildings"
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#107A48] hover:bg-[#0D623A] text-white text-xs font-semibold shadow-sm transition-all"
@@ -939,6 +958,15 @@ export default function DashboardPage() {
           </div>
         </Modal>
       )}
+      <Modal
+        isOpen={isShareAppModalOpen}
+        onClose={() => setIsShareAppModalOpen(false)}
+        title="Share & Download Girvasa Mobile App"
+        description="Send the branded society download link or QR code to your residents and security guards."
+        maxWidth="2xl"
+      >
+        <AppShareDownloadCard societyName={currentSociety?.societyName} />
+      </Modal>
     </div>
   );
 }
