@@ -6,6 +6,7 @@ import { VisitResponse } from "@/types/visitor";
 import { ComplaintResponse } from "@/types/complaint";
 import { UnitResponse, BuildingResponse } from "@/types/structure";
 import { PlatformWatchMetricsResponse } from "@/types/platform";
+import { AppDistributionMetadata } from "@/types/appDistribution";
 import { OnboardingProgressResponse, SocietySubscriptionDetailResponse } from "@/types/subscription";
 import {
   AppVersionConfig,
@@ -1085,6 +1086,31 @@ export function getDevMockResponse<T>(endpoint: string, options: any = {}): T | 
   // Subscription: Onboarding Progress
   if (cleanEndpoint === "/societies/current/onboarding") {
     return DEV_ONBOARDING_PROGRESS as unknown as T;
+  }
+
+  // Public App Distribution Metadata fallback (Dev / Offline preview)
+  if (cleanEndpoint.startsWith("/public/app-distribution/latest")) {
+    const isProd = cleanEndpoint.includes("env=prod");
+    const mockDist: AppDistributionMetadata = {
+      environment: isProd ? "prod" : "dev",
+      available: false,
+      appName: isProd ? "Girvasa" : "Girvasa Dev",
+      fileName: isProd ? "Girvasa.apk" : "Girvasa_dev.apk",
+      versionName: "1.0.0",
+      buildNumber: null,
+      sizeBytes: null,
+      sha256: null,
+      publishedAt: null,
+      downloadUrl: null,
+      armeabiV7aFileName: isProd ? "Girvasa_armeabi-v7a.apk" : "Girvasa_dev_armeabi-v7a.apk",
+      armeabiV7aSizeBytes: null,
+      armeabiV7aSha256: null,
+      armeabiV7aDownloadUrl: null,
+      playStoreUrl: null,
+      appStoreUrl: null,
+      statusMessage: "Connect to the live API with APP_DISTRIBUTION_PUBLIC_BASE_URL configured to download the signed APK.",
+    };
+    return mockDist as unknown as T;
   }
 
   // Subscription: Public Plans & Direct UPI/Bank Checkout Mocks

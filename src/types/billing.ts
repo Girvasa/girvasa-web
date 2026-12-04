@@ -139,3 +139,40 @@ export interface BillingRunResponse {
   errorSummary?: string | null;
   createdAt: string;
 }
+
+export interface MyUnitSummary {
+  unitId: string;
+  unitNumber: string;
+  unitName: string;
+  accountNumber: string;
+  currentDue: number;
+  advanceBalance: number;
+}
+
+export interface MyAccountInvoiceLineItem {
+  title: string;
+  amount: number;
+}
+
+export interface MyAccountInvoice {
+  id: string;
+  invoiceNumber: string;
+  billingPeriod?: string;
+  billDate?: string | null;
+  dueDate?: string | null;
+  totalAmount: number;
+  paidAmount: number;
+  outstandingAmount?: number;
+  status: string;
+  lineItems?: MyAccountInvoiceLineItem[];
+}
+
+export interface MyBillingAccountResponse {
+  unitId: string;
+  unitName: string;
+  accountNumber?: string;
+  currentDue: number;
+  advanceBalance: number;
+  invoices: MyAccountInvoice[];
+  units?: MyUnitSummary[];
+}

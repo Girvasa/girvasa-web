@@ -22,6 +22,7 @@ import { endpoints } from "@/lib/api/endpoints";
 import { OnboardingProgressResponse } from "@/types/subscription";
 import { BuildingResponse } from "@/types/structure";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
+import { AppShareDownloadCard } from "@/components/common/AppShareDownloadCard";
 
 export interface FloorConfig {
   floorNumber: number;
@@ -753,6 +754,8 @@ export default function OnboardingWizardPage() {
               <span className="font-bold text-[#006a61] text-sm">14d Trial</span>
             </div>
           </div>
+
+          <AppShareDownloadCard societyName={progress?.societyName} compact />
 
           <div className="pt-4 flex flex-wrap justify-center gap-3">
             <button

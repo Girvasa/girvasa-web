@@ -19,6 +19,11 @@ import { Modal } from "@/components/common/Modal";
 import { endpoints } from "@/lib/api/endpoints";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import {
+  getBillingCollectionInfo,
+  sortPeriodsForSelection,
+  suggestNextBillingPeriod,
+} from "@/lib/billing/cycleUtils";
+import {
   BillingPeriodResponse,
   BillingPreviewResponse,
   BillingRunResponse,
@@ -42,71 +47,6 @@ function unwrapList<T>(raw: unknown): T[] {
     if (Array.isArray(obj.content)) return obj.content as T[];
   }
   return [];
-}
-
-function formatUtcDate(year: number, monthZeroIndexed: number, day: number): string {
-  return new Date(Date.UTC(year, monthZeroIndexed, day)).toISOString().slice(0, 10);
-}
-
-function suggestNextBillingPeriod(existing: BillingPeriodResponse[]): {
-  name: string;
-  periodStart: string;
-  periodEnd: string;
-  dueDate: string;
-} {
-  let targetYear: number;
-  let targetMonth: number;
-
-  if (existing.length > 0) {
-    const latestEnd = existing
-      .map((p) => p.periodEnd)
-      .filter(Boolean)
-      .sort()
-      .pop();
-    if (latestEnd) {
-      const [y, m] = latestEnd.split("-").map(Number);
-      if (!Number.isNaN(y) && !Number.isNaN(m)) {
-        const next = new Date(Date.UTC(y, m, 1)); // m is 1-based -> already next month
-        targetYear = next.getUTCFullYear();
-        targetMonth = next.getUTCMonth();
-      } else {
-        const now = new Date();
-        targetYear = now.getFullYear();
-        targetMonth = now.getMonth();
-      }
-    } else {
-      const now = new Date();
-      targetYear = now.getFullYear();
-      targetMonth = now.getMonth();
-    }
-  } else {
-    const now = new Date();
-    targetYear = now.getFullYear();
-    targetMonth = now.getMonth();
-  }
-
-  const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
-  const label = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(targetYear, targetMonth, 1)));
-
-  return {
-    name: label,
-    periodStart: formatUtcDate(targetYear, targetMonth, 1),
-    periodEnd: formatUtcDate(targetYear, targetMonth, lastDay),
-    dueDate: formatUtcDate(targetYear, targetMonth, Math.min(15, lastDay)),
-  };
-}
-
-function sortPeriodsForSelection(list: BillingPeriodResponse[]): BillingPeriodResponse[] {
-  const rank: Record<string, number> = { OPEN: 0, UPCOMING: 1, CLOSED: 2 };
-  return [...list].sort((a, b) => {
-    const rDiff = (rank[a.status] ?? 9) - (rank[b.status] ?? 9);
-    if (rDiff !== 0) return rDiff;
-    return (b.periodStart || "").localeCompare(a.periodStart || "");
-  });
 }
 
 function isHeadEffectiveForPeriod(head: ChargeHeadResponse, period: BillingPeriodResponse): boolean {
@@ -166,6 +106,22 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
     if (!selectedPeriod) return activeChargeHeads;
     return activeChargeHeads.filter((h) => isHeadEffectiveForPeriod(h, selectedPeriod));
   }, [activeChargeHeads, selectedPeriod]);
+
+  const selectedCollectionInfo = useMemo(
+    () => (selectedPeriod ? getBillingCollectionInfo(selectedPeriod) : null),
+    [selectedPeriod]
+  );
+
+  const draftCollectionInfo = useMemo(
+    () =>
+      getBillingCollectionInfo({
+        name: newPeriodName,
+        periodStart: newPeriodStart,
+        periodEnd: newPeriodEnd,
+        dueDate: newDueDate,
+      }),
+    [newPeriodName, newPeriodStart, newPeriodEnd, newDueDate]
+  );
 
   const applySuggestedPeriodDates = useCallback((existing: BillingPeriodResponse[]) => {
     const suggestion = suggestNextBillingPeriod(existing);
@@ -500,6 +456,7 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                 {periods.map((period) => {
                   const isSelected = period.id === selectedPeriodId;
                   const isClosed = period.status === "CLOSED";
+                  const info = getBillingCollectionInfo(period);
                   return (
                     <label
                       key={period.id}
@@ -522,7 +479,11 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                           className="accent-[#070235]"
                         />
                         <div>
-                          <div className="font-bold text-slate-900">{period.name}</div>
+                          <div className="font-bold text-slate-900">
+                            {info.isPostpaidNextMonth
+                              ? `${info.collectionMonthLabel} Collection — Bill for ${period.name}`
+                              : period.name}
+                          </div>
                           <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
                             <Calendar className="w-3 h-3" />
                             <span>
@@ -555,6 +516,22 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                 className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
               >
                 <div className="font-bold text-slate-800">New Billing Period (Creates &amp; Opens Cycle)</div>
+                {newPeriodStart && newPeriodEnd && (
+                  <p className="text-[11px] text-slate-600">
+                    {draftCollectionInfo.isPostpaidNextMonth ? (
+                      <>
+                        Postpaid schedule: bills service for{" "}
+                        <strong>{draftCollectionInfo.serviceMonthLabel}</strong> and collects in{" "}
+                        <strong>{draftCollectionInfo.collectionMonthLabel}</strong>.
+                      </>
+                    ) : (
+                      <>
+                        Collection cycle matches selected period (
+                        <strong>{draftCollectionInfo.serviceMonthLabel}</strong>).
+                      </>
+                    )}
+                  </p>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2">
                     <label htmlFor="wizard-period-name" className="block text-[11px] font-semibold text-slate-600 mb-1">
@@ -565,7 +542,7 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                       type="text"
                       value={newPeriodName}
                       onChange={(e) => setNewPeriodName(e.target.value)}
-                      placeholder="e.g. December 2026"
+                      placeholder="e.g. November 2026"
                       className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-slate-900 font-medium"
                     />
                   </div>
@@ -649,7 +626,7 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                   Selected Open Cycle
                 </div>
                 <div className="text-sm font-bold text-[#070235]">
-                  {selectedPeriod?.name} ({formatDate(selectedPeriod?.periodStart || "")} –{" "}
+                  {selectedCollectionInfo?.shortLabel ?? selectedPeriod?.name} ({formatDate(selectedPeriod?.periodStart || "")} –{" "}
                   {formatDate(selectedPeriod?.periodEnd || "")})
                 </div>
               </div>
@@ -801,7 +778,9 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                     <div className="p-2.5 rounded-lg bg-white border border-slate-200">
                       <div className="text-[10px] uppercase font-bold text-slate-400">Billing Cycle</div>
-                      <div className="font-bold text-slate-900 mt-0.5">{selectedPeriod?.name}</div>
+                      <div className="font-bold text-slate-900 mt-0.5">
+                        {selectedCollectionInfo?.shortLabel ?? selectedPeriod?.name}
+                      </div>
                     </div>
                     <div className="p-2.5 rounded-lg bg-white border border-slate-200">
                       <div className="text-[10px] uppercase font-bold text-slate-400">Active Units</div>

@@ -40,6 +40,7 @@ import { endpoints } from "@/lib/api/endpoints";
 import { usePermission } from "@/lib/rbac/usePermission";
 import { useTenant } from "@/lib/tenant/TenantContext";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { getBillingCollectionInfo, selectActiveDisplayPeriod } from "@/lib/billing/cycleUtils";
 import {
   BillSummaryResponse,
   BillingPeriodResponse,
@@ -199,8 +200,14 @@ export default function BillingPage() {
     );
   }
 
-  const openPeriod = periods.find((p) => p.status === "OPEN") ?? null;
-  const displayPeriod = openPeriod ?? periods[0] ?? null;
+  const displayPeriod = selectActiveDisplayPeriod(periods);
+  const openPeriod =
+    displayPeriod?.status === "OPEN"
+      ? displayPeriod
+      : periods.find((p) => p.status === "OPEN") ?? null;
+  const displayCollectionInfo = displayPeriod
+    ? getBillingCollectionInfo(displayPeriod)
+    : null;
   const activeChargeHeads = chargeHeads.filter((head) => head.status === "ACTIVE");
   const step1Done = Boolean(openPeriod);
   const step2Done = activeChargeHeads.length > 0;
@@ -469,8 +476,8 @@ export default function BillingPage() {
             <div className="flex flex-col">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-base font-bold text-[#070235]">
-                  {displayPeriod
-                    ? `Active Cycle: ${displayPeriod.name}`
+                  {displayCollectionInfo
+                    ? displayCollectionInfo.cycleHeadline
                     : "No Active Billing Cycle"}
                 </span>
                 <span
@@ -487,7 +494,7 @@ export default function BillingPage() {
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
                 {displayPeriod
-                  ? `Billing Period: ${formatDate(displayPeriod.periodStart)} – ${formatDate(
+                  ? `Service Period: ${formatDate(displayPeriod.periodStart)} – ${formatDate(
                       displayPeriod.periodEnd
                     )} • Due Date: ${formatDate(displayPeriod.dueDate)}`
                   : "Create and open a billing period in the wizard to preview unit charges and generate society bills."}
@@ -1060,7 +1067,19 @@ export default function BillingPage() {
               <div className="text-right">
                 <span className="text-[11px] text-slate-400 uppercase font-semibold">Cycle</span>
                 <div className="text-sm font-bold text-[#070235]">
-                  {selectedBill.periodName || displayPeriod?.name || "Current Cycle"}
+                  {(() => {
+                    const matchedPeriod = periods.find(
+                      (p) => p.name === selectedBill.periodName
+                    );
+                    if (matchedPeriod) {
+                      return getBillingCollectionInfo(matchedPeriod).shortLabel;
+                    }
+                    return (
+                      selectedBill.periodName ||
+                      displayCollectionInfo?.shortLabel ||
+                      "Current Cycle"
+                    );
+                  })()}
                 </div>
                 <div className="text-slate-500">Due: {selectedBill.dueDate}</div>
               </div>

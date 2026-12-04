@@ -36,13 +36,17 @@ import {
   Clock,
   UserCheck,
   UserX,
+  Home,
   Loader2,
+  Smartphone,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Modal } from "@/components/common/Modal";
+import { AppShareDownloadCard } from "@/components/common/AppShareDownloadCard";
 import { endpoints } from "@/lib/api/endpoints";
 import { useTenant } from "@/lib/tenant/TenantContext";
 import { formatDate } from "@/lib/utils";
+import { UnitResponse } from "@/types/structure";
 
 export interface JoinRequestItem {
   id: string;
@@ -64,6 +68,7 @@ export interface JoinRequestItem {
 
 interface ResidentProfile {
   id: string;
+  userId?: string;
   initials: string;
   name: string;
   unit: string;
@@ -96,7 +101,7 @@ interface ResidentProfile {
 }
 
 export default function ResidentsPage() {
-  const { activeSocietyId } = useTenant();
+  const { activeSocietyId, currentSociety } = useTenant();
   const [search, setSearch] = useState("");
   const [wingFilter, setWingFilter] = useState("all");
   const [occupancyFilter, setOccupancyFilter] = useState("all");
@@ -107,10 +112,19 @@ export default function ResidentsPage() {
   const [isDossierModalOpen, setIsDossierModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isShareAppModalOpen, setIsShareAppModalOpen] = useState(false);
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [isUpdatingRoles, setIsUpdatingRoles] = useState(false);
   const [roleUpdateError, setRoleUpdateError] = useState<string | null>(null);
+
+  // Link Flat / Unit Occupancy modal state (allows linking flats to Admin/Accountant without adding a 2nd role)
+  const [isLinkFlatModalOpen, setIsLinkFlatModalOpen] = useState(false);
+  const [availableUnits, setAvailableUnits] = useState<UnitResponse[]>([]);
+  const [linkUnitId, setLinkUnitId] = useState("");
+  const [linkOccType, setLinkOccType] = useState<"OWNER" | "TENANT">("OWNER");
+  const [isLinkingFlat, setIsLinkingFlat] = useState(false);
+  const [linkFlatError, setLinkFlatError] = useState<string | null>(null);
 
   // Tab switcher and Join Request State
   const searchParams = useSearchParams();
@@ -177,6 +191,7 @@ export default function ResidentsPage() {
 
             return {
               id: m.id,
+              userId: m.user?.id || m.userId,
               initials,
               name,
               unit: unitNo,
@@ -349,8 +364,11 @@ export default function ResidentsPage() {
   const openRoleModal = (resident: ResidentProfile) => {
     setSelectedResidentId(resident.id);
     const initialRoles = resident.roles && resident.roles.length > 0 ? [...resident.roles] : [];
+    const hasStaffRole = initialRoles.some((r) =>
+      ["SOCIETY_ADMIN", "ACCOUNTANT", "COMMITTEE_MEMBER", "FACILITY_MANAGER"].includes(r)
+    );
     const baseRole = resident.occupancyType === "TENANT" ? "TENANT" : "OWNER";
-    if (!initialRoles.includes(baseRole) && !initialRoles.includes("RESIDENT")) {
+    if (!hasStaffRole && !initialRoles.includes(baseRole) && !initialRoles.includes("RESIDENT")) {
       initialRoles.push(baseRole);
     }
     setSelectedRoles(initialRoles);
@@ -374,7 +392,17 @@ export default function ResidentsPage() {
     setRoleUpdateError(null);
     try {
       const baseRole = selectedResident.occupancyType === "TENANT" ? "TENANT" : "OWNER";
-      const finalRoleSet = Array.from(new Set([baseRole, ...selectedRoles]));
+      const existingHadResidentRole = (selectedResident.roles || []).some((r) =>
+        ["RESIDENT", "OWNER", "TENANT"].includes(r)
+      );
+      // Preserve single-role Accountant/Admin memberships unless they already carry a resident role or no role was checked
+      const finalRoleSet = Array.from(
+        new Set(
+          existingHadResidentRole || selectedRoles.length === 0
+            ? [baseRole, ...selectedRoles]
+            : selectedRoles
+        )
+      );
 
       await endpoints.members.updateMember(selectedResident.id, {
         roleCodes: finalRoleSet,
@@ -385,6 +413,50 @@ export default function ResidentsPage() {
       setRoleUpdateError(err?.detail || err?.message || "Failed to update member roles.");
     } finally {
       setIsUpdatingRoles(false);
+    }
+  };
+
+  const openLinkFlatModal = async (resident: ResidentProfile) => {
+    setSelectedResidentId(resident.id);
+    setLinkFlatError(null);
+    setLinkOccType("OWNER");
+    setIsLinkFlatModalOpen(true);
+    try {
+      const rawUnits = await endpoints.structure.getUnits();
+      const list = Array.isArray(rawUnits) ? rawUnits : (rawUnits as any)?.data || [];
+      setAvailableUnits(list);
+      setLinkUnitId(list[0]?.id || "");
+    } catch {
+      setAvailableUnits([]);
+      setLinkUnitId("");
+      setLinkFlatError("Failed to load society flats.");
+    }
+  };
+
+  const handleLinkFlat = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedResident?.userId) {
+      setLinkFlatError("Member user identifier is unavailable for unit assignment.");
+      return;
+    }
+    if (!linkUnitId) {
+      setLinkFlatError("Select a flat to link.");
+      return;
+    }
+    setIsLinkingFlat(true);
+    setLinkFlatError(null);
+    try {
+      await endpoints.structure.createUnitOccupant(linkUnitId, {
+        userId: selectedResident.userId,
+        relationshipType: linkOccType,
+        isPrimary: true,
+      });
+      setIsLinkFlatModalOpen(false);
+      await fetchLiveMembers();
+    } catch (err: any) {
+      setLinkFlatError(err?.detail || err?.message || "Failed to link flat occupancy.");
+    } finally {
+      setIsLinkingFlat(false);
     }
   };
 
@@ -452,7 +524,15 @@ export default function ResidentsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsShareAppModalOpen(true)}
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-50 text-xs font-semibold shadow-sm transition-all"
+          >
+            <Smartphone className="w-4 h-4 text-emerald-700" />
+            <span>Share App (APK)</span>
+          </button>
           <button
             type="button"
             onClick={() => setIsImportModalOpen(true)}
@@ -1086,6 +1166,17 @@ export default function ResidentsPage() {
                       {/* Actions */}
                       <td className="px-4 py-3 text-center">
                         <div className="flex items-center justify-center gap-1">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openLinkFlatModal(r);
+                            }}
+                            className="p-1.5 rounded-lg hover:bg-emerald-100 text-emerald-700 transition-colors"
+                            title="Link Flat / Unit Ownership (works for Admin, Accountant & Residents)"
+                          >
+                            <Home className="w-4 h-4" />
+                          </button>
                           <button
                             type="button"
                             onClick={(e) => {
@@ -1749,6 +1840,108 @@ export default function ResidentsPage() {
             </div>
           </div>
         )}
+      </Modal>
+
+      {/* Link Flat Ownership / Occupancy Modal (single-role friendly) */}
+      <Modal
+        isOpen={isLinkFlatModalOpen}
+        onClose={() => {
+          setIsLinkFlatModalOpen(false);
+          setLinkFlatError(null);
+        }}
+        title={`Link Flat — ${selectedResident?.name || "Member"}`}
+        maxWidth="md"
+      >
+        {selectedResident && (
+          <form onSubmit={handleLinkFlat} className="space-y-4 text-xs">
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] leading-relaxed">
+              Linking a flat creates an active occupancy record so this member (including single-role Accountants and Society Admins) can view and pay maintenance dues for their own unit under <strong>My Flat &amp; Dues</strong>.
+            </div>
+
+            {linkFlatError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{linkFlatError}</span>
+              </div>
+            )}
+
+            <div>
+              <label
+                htmlFor="link-flat-unit-select"
+                className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1"
+              >
+                Select Flat / Unit
+              </label>
+              <select
+                id="link-flat-unit-select"
+                value={linkUnitId}
+                onChange={(e) => setLinkUnitId(e.target.value)}
+                required
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-slate-900 font-semibold"
+              >
+                {availableUnits.length === 0 ? (
+                  <option value="">No units available</option>
+                ) : (
+                  availableUnits.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.buildingName ? `${u.buildingName} - ` : ""}
+                      {u.unitNumber}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="link-flat-occupancy-type"
+                className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1"
+              >
+                Occupancy Relationship
+              </label>
+              <select
+                id="link-flat-occupancy-type"
+                value={linkOccType}
+                onChange={(e) => setLinkOccType(e.target.value as "OWNER" | "TENANT")}
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-slate-900 font-semibold"
+              >
+                <option value="OWNER">Owner</option>
+                <option value="TENANT">Tenant</option>
+              </select>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+              <button
+                type="button"
+                disabled={isLinkingFlat}
+                onClick={() => {
+                  setIsLinkFlatModalOpen(false);
+                  setLinkFlatError(null);
+                }}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isLinkingFlat || !linkUnitId}
+                className="px-4 py-2 rounded-xl bg-[#070235] hover:bg-[#1e1b4b] disabled:opacity-50 text-white font-bold inline-flex items-center gap-1.5"
+              >
+                {isLinkingFlat && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Link Flat Occupancy</span>
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
+      <Modal
+        isOpen={isShareAppModalOpen}
+        onClose={() => setIsShareAppModalOpen(false)}
+        title="Share & Download Girvasa Mobile App"
+        description="Distribute the verified Girvasa Dev Android app link or QR code to residents, tenants, and security staff."
+        maxWidth="2xl"
+      >
+        <AppShareDownloadCard societyName={currentSociety?.societyName} />
       </Modal>
     </div>
   );
