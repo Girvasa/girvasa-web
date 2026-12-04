@@ -612,12 +612,14 @@ export default function SuperAdminConsolePage() {
 
   // Filtered Users
   const filteredUsers = useMemo(() => {
+    const q = userSearchQuery.trim().toLowerCase();
     return usersList.filter((u) => {
       const matchesSearch =
-        u.fullName.toLowerCase().includes(userSearchQuery.toLowerCase()) ||
-        u.mobileNumber.includes(userSearchQuery) ||
-        (u.email && u.email.toLowerCase().includes(userSearchQuery.toLowerCase())) ||
-        u.societyName.toLowerCase().includes(userSearchQuery.toLowerCase());
+        !q ||
+        (u.fullName || "").toLowerCase().includes(q) ||
+        (u.mobileNumber || "").includes(userSearchQuery.trim()) ||
+        (u.email || "").toLowerCase().includes(q) ||
+        (u.societyName || "").toLowerCase().includes(q);
       const matchesRole = userRoleFilter === "ALL" || u.role === userRoleFilter;
       return matchesSearch && matchesRole;
     });

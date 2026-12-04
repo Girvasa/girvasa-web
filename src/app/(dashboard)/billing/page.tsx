@@ -224,15 +224,17 @@ export default function BillingPage() {
     if (statusFilter === "clearing" && row.status !== "CHQ_CLEARING") return false;
     if (statusFilter === "defaulters" && !row.isOverdue) return false;
 
-    if (channelFilter === "bbps" && !row.channelRef.toLowerCase().includes("bbps")) return false;
-    if (channelFilter === "upi" && !row.channelRef.toLowerCase().includes("upi") && !row.channelRef.toLowerCase().includes("qr")) return false;
-    if (channelFilter === "cheque" && !row.channelRef.toLowerCase().includes("chq") && !row.channelRef.toLowerCase().includes("cheque")) return false;
-    if (channelFilter === "neft" && !row.channelRef.toLowerCase().includes("neft") && !row.channelRef.toLowerCase().includes("rtgs")) return false;
+    const channelRefLower = (row.channelRef || "").toLowerCase();
+    if (channelFilter === "bbps" && !channelRefLower.includes("bbps")) return false;
+    if (channelFilter === "upi" && !channelRefLower.includes("upi") && !channelRefLower.includes("qr")) return false;
+    if (channelFilter === "cheque" && !channelRefLower.includes("chq") && !channelRefLower.includes("cheque")) return false;
+    if (channelFilter === "neft" && !channelRefLower.includes("neft") && !channelRefLower.includes("rtgs")) return false;
 
+    const q = search.trim().toLowerCase();
     if (
-      search &&
-      !row.unit.toLowerCase().includes(search.toLowerCase()) &&
-      !row.member.toLowerCase().includes(search.toLowerCase())
+      q &&
+      !(row.unit || "").toLowerCase().includes(q) &&
+      !(row.member || "").toLowerCase().includes(q)
     ) {
       return false;
     }

@@ -103,12 +103,13 @@ export default function ComplaintsPage() {
     if (categoryFilter === "ELEVATOR") matchesCategory = c.categoryName?.toLowerCase().includes("elevator") || false;
     if (categoryFilter === "SECURITY") matchesCategory = c.categoryName?.toLowerCase().includes("security") || false;
 
+    const q = search.trim().toLowerCase();
     const matchesSearch =
-      !search ||
-      c.ticketNumber.toLowerCase().includes(search.toLowerCase()) ||
-      c.title.toLowerCase().includes(search.toLowerCase()) ||
-      (c.unitNumber && c.unitNumber.toLowerCase().includes(search.toLowerCase())) ||
-      (c.reportedByName && c.reportedByName.toLowerCase().includes(search.toLowerCase()));
+      !q ||
+      (c.ticketNumber || "").toLowerCase().includes(q) ||
+      (c.title || "").toLowerCase().includes(q) ||
+      (c.unitNumber || "").toLowerCase().includes(q) ||
+      (c.reportedByName || "").toLowerCase().includes(q);
 
     return matchesCategory && matchesSearch;
   });

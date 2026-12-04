@@ -87,11 +87,12 @@ export default function NoticesPage() {
     if (categoryFilter === "EMERGENCY") matchesCat = n.category === "EMERGENCY";
     if (categoryFilter === "IMPORTANT") matchesCat = n.isImportant;
 
+    const q = search.trim().toLowerCase();
     const matchesSearch =
-      !search ||
-      n.referenceNumber.toLowerCase().includes(search.toLowerCase()) ||
-      n.title.toLowerCase().includes(search.toLowerCase()) ||
-      n.content.toLowerCase().includes(search.toLowerCase());
+      !q ||
+      (n.referenceNumber || "").toLowerCase().includes(q) ||
+      (n.title || "").toLowerCase().includes(q) ||
+      (n.content || "").toLowerCase().includes(q);
 
     return matchesCat && matchesSearch;
   });

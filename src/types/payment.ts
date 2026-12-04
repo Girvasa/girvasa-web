@@ -13,16 +13,24 @@ export interface PaymentAllocation {
 export interface PaymentSummaryResponse {
   id: string;
   societyId: string;
-  paymentNumber: string;
+  paymentReference?: string;
+  paymentNumber?: string;
   unitId?: string;
   unitNumber?: string;
+  unitBillingAccountId?: string;
+  accountNumber?: string;
   amount: number;
+  allocatedAmount?: number;
   unallocatedAmount: number;
+  currency?: string;
   status: PaymentStatus;
   paymentMethod: PaymentMethod;
+  externalReference?: string;
   transactionReference?: string;
   receiptNumber?: string;
-  paidAt: string;
+  paymentDate?: string;
+  confirmedAt?: string;
+  paidAt?: string;
   createdAt: string;
 }
 
@@ -34,7 +42,9 @@ export interface PaymentCreateRequest {
   unitId: string;
   amount: number;
   paymentMethod: PaymentMethod;
+  externalReference?: string;
   transactionReference?: string;
+  autoAllocate?: boolean;
   billAllocations?: {
     billId: string;
     amount: number;

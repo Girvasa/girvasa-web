@@ -60,6 +60,21 @@ interface LedgerVoucher {
   unitNumber?: string;
 }
 
+function resolvePaymentRef(p?: Partial<PaymentSummaryResponse> | null): string {
+  if (!p) return "—";
+  return p.paymentReference || p.paymentNumber || (p.id ? p.id.substring(0, 8) : "—");
+}
+
+function resolveExternalRef(p?: Partial<PaymentSummaryResponse> | null): string {
+  if (!p) return "";
+  return p.externalReference || p.transactionReference || "";
+}
+
+function resolvePaymentDate(p?: Partial<PaymentSummaryResponse> | null): string {
+  if (!p) return "";
+  return p.paymentDate || p.confirmedAt || p.paidAt || p.createdAt || "";
+}
+
 export default function PaymentsPage() {
   const { activeSocietyId } = useTenant();
   const { hasPermission } = usePermission();
@@ -144,16 +159,19 @@ export default function PaymentsPage() {
         let runningBal = 0;
         const dynamicVouchers: LedgerVoucher[] = data.map((p) => {
           runningBal += p.amount;
+          const paymentRef = resolvePaymentRef(p);
+          const extRef = resolveExternalRef(p);
+          const rawDate = resolvePaymentDate(p);
           return {
             id: p.id,
-            voucherNumber: p.paymentNumber,
+            voucherNumber: paymentRef,
             voucherType: "RV",
-            date: p.paidAt ? p.paidAt.split("T")[0] : new Date().toISOString().split("T")[0],
+            date: rawDate ? rawDate.split("T")[0] : new Date().toISOString().split("T")[0],
             accountHead: "Maintenance Dues Collection",
             subLedger: `Unit ${p.unitNumber || "General Dues"}`,
-            narration: `Payment received via ${p.paymentMethod} - Ref: ${p.transactionReference || "Direct"}`,
+            narration: `Payment received via ${p.paymentMethod || "DIRECT"} - Ref: ${extRef || "Direct"}`,
             mandateTag: `Status: ${p.status}`,
-            referenceNo: p.transactionReference || `TXN-${p.paymentNumber}`,
+            referenceNo: extRef || `TXN-${paymentRef}`,
             debit: null,
             credit: p.amount,
             runningBalance: runningBal,
@@ -244,7 +262,7 @@ export default function PaymentsPage() {
       await endpoints.payments.verifyPayment(payment.id);
       setBannerMessage({
         type: "success",
-        text: `Verified UTR (${payment.transactionReference || payment.paymentNumber}). Payment marked SUCCESS and allocated to unpaid bills.`,
+        text: `Verified UTR (${resolveExternalRef(payment) || resolvePaymentRef(payment)}). Payment marked SUCCESS and allocated to unpaid bills.`,
       });
       await fetchPayments();
     } catch (err: any) {
@@ -265,7 +283,7 @@ export default function PaymentsPage() {
       );
       setBannerMessage({
         type: "success",
-        text: `Rejected payment ${rejectTarget.paymentNumber} (${rejectTarget.transactionReference || "UTR"}). Resident can re-submit a valid UTR.`,
+        text: `Rejected payment ${resolvePaymentRef(rejectTarget)} (${resolveExternalRef(rejectTarget) || "UTR"}). Resident can re-submit a valid UTR.`,
       });
       setRejectTarget(null);
       setRejectReason("");
@@ -313,7 +331,7 @@ export default function PaymentsPage() {
       setReversalTarget(null);
       setReversalReason("");
       await fetchPayments();
-      setBannerMessage({ type: "success", text: `Payment ${reversalTarget.paymentNumber} reversed successfully.` });
+      setBannerMessage({ type: "success", text: `Payment ${resolvePaymentRef(reversalTarget)} reversed successfully.` });
     } catch (err: any) {
       setBannerMessage({ type: "error", text: err?.detail || err?.message || "Payment reversal failed." });
     } finally {
@@ -342,6 +360,7 @@ export default function PaymentsPage() {
         unitId: recordForm.unitId,
         amount: amt,
         paymentMethod: recordForm.method,
+        externalReference: recordForm.reference.trim() || undefined,
         transactionReference: recordForm.reference.trim() || undefined,
         notes: recordForm.notes.trim() || undefined,
       });
@@ -365,12 +384,14 @@ export default function PaymentsPage() {
       (activeTab === "JV" && v.voucherType === "JV") ||
       (activeTab === "CONTRA" && v.voucherType === "CONTRA");
 
+    const q = search.trim().toLowerCase();
     const matchesSearch =
-      v.voucherNumber.toLowerCase().includes(search.toLowerCase()) ||
-      v.accountHead.toLowerCase().includes(search.toLowerCase()) ||
-      v.narration.toLowerCase().includes(search.toLowerCase()) ||
-      v.referenceNo.toLowerCase().includes(search.toLowerCase()) ||
-      (v.unitNumber && v.unitNumber.toLowerCase().includes(search.toLowerCase()));
+      !q ||
+      (v.voucherNumber || "").toLowerCase().includes(q) ||
+      (v.accountHead || "").toLowerCase().includes(q) ||
+      (v.narration || "").toLowerCase().includes(q) ||
+      (v.referenceNo || "").toLowerCase().includes(q) ||
+      (v.unitNumber || "").toLowerCase().includes(q);
 
     return matchesTab && matchesSearch;
   });
@@ -1008,7 +1029,7 @@ export default function PaymentsPage() {
       <Modal
         isOpen={!!selectedPayment}
         onClose={() => setSelectedPayment(null)}
-        title={`Payment ${selectedPayment?.paymentNumber}`}
+        title={`Payment ${resolvePaymentRef(selectedPayment)}`}
         description={`Amount: ${formatCurrency(selectedPayment?.amount)} • Method: ${selectedPayment?.paymentMethod}`}
         footer={
           <Button variant="secondary" size="sm" onClick={() => setSelectedPayment(null)}>
@@ -1028,7 +1049,7 @@ export default function PaymentsPage() {
               <div>
                 <span className="text-slate-400 block">Transaction Reference</span>
                 <span className="font-mono font-medium text-slate-700">
-                  {selectedPayment.transactionReference || "None"}
+                  {resolveExternalRef(selectedPayment) || "None"}
                 </span>
               </div>
             </div>
@@ -1063,7 +1084,7 @@ export default function PaymentsPage() {
                     <Receipt className="w-4 h-4 text-emerald-600" />
                     <div>
                       <span className="font-mono font-semibold text-slate-900 block">{selectedPayment.receiptNumber}</span>
-                      <span className="text-[10px] text-slate-400">{formatDate(selectedPayment.paidAt || selectedPayment.createdAt)}</span>
+                      <span className="text-[10px] text-slate-400">{formatDate(resolvePaymentDate(selectedPayment))}</span>
                     </div>
                   </div>
                   <span className="font-bold text-slate-900">{formatCurrency(selectedPayment.amount)}</span>
@@ -1082,7 +1103,7 @@ export default function PaymentsPage() {
           setReversalReason("");
         }}
         title="Confirm Payment Reversal"
-        description={`Are you sure you want to reverse payment ${reversalTarget?.paymentNumber} of ${formatCurrency(
+        description={`Are you sure you want to reverse payment ${resolvePaymentRef(reversalTarget)} of ${formatCurrency(
           reversalTarget?.amount
         )}?`}
         footer={
@@ -1137,11 +1158,11 @@ export default function PaymentsPage() {
         <form onSubmit={handleRejectPendingPayment} className="space-y-4 text-xs">
           <div className="p-3 bg-rose-50 border border-rose-100 rounded-xl text-rose-900 space-y-1">
             <div>
-              Voucher: <span className="font-mono font-bold">{rejectTarget?.paymentNumber}</span> • Amount:{" "}
+              Voucher: <span className="font-mono font-bold">{resolvePaymentRef(rejectTarget)}</span> • Amount:{" "}
               <span className="font-bold">{rejectTarget ? formatCurrency(rejectTarget.amount) : ""}</span>
             </div>
             <div>
-              Submitted UTR: <span className="font-mono font-bold">{rejectTarget?.transactionReference || "N/A"}</span>
+              Submitted UTR: <span className="font-mono font-bold">{resolveExternalRef(rejectTarget) || "N/A"}</span>
             </div>
           </div>
           <div>

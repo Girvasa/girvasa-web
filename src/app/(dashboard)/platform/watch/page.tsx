@@ -75,11 +75,11 @@ export default function PlatformWatchPage() {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     return (
-      s.societyName.toLowerCase().includes(q) ||
-      s.societyCode.toLowerCase().includes(q) ||
-      s.city.toLowerCase().includes(q) ||
-      s.state.toLowerCase().includes(q) ||
-      s.planName.toLowerCase().includes(q)
+      (s.societyName || "").toLowerCase().includes(q) ||
+      (s.societyCode || "").toLowerCase().includes(q) ||
+      (s.city || "").toLowerCase().includes(q) ||
+      (s.state || "").toLowerCase().includes(q) ||
+      (s.planName || "").toLowerCase().includes(q)
     );
   });
 
