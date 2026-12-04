@@ -272,11 +272,11 @@ export default function DashboardPage() {
               <span>Share Mobile App</span>
             </button>
             <Link
-              href="/buildings"
+              href="/units?tab=towers"
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#107A48] hover:bg-[#0D623A] text-white text-xs font-semibold shadow-sm transition-all"
             >
               <Building className="w-4 h-4" />
-              <span>Configure Buildings</span>
+              <span>Configure Buildings &amp; Units</span>
             </Link>
           </div>
         </div>

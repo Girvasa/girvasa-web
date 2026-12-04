@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Building,
-  Home,
   Users,
   Receipt,
   CreditCard,
@@ -63,8 +62,7 @@ const navGroups: NavGroup[] = [
   {
     category: "Society Operations",
     items: [
-      { name: "Buildings", href: "/buildings", icon: Building, moduleKey: "buildings" },
-      { name: "Units", href: "/units", icon: Home, moduleKey: "units" },
+      { name: "Buildings & Units", href: "/units", icon: Building, moduleKey: "units" },
       { name: "Residents", href: "/residents", icon: Users, moduleKey: "residents" },
       { name: "Emergency SOS", href: "/emergencies", icon: Siren, moduleKey: "emergencies" },
       { name: "Complaints", href: "/complaints", icon: MessageSquareWarning, moduleKey: "complaints" },
@@ -174,7 +172,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, isSubscriptio
                   </div>
                 )}
                 {accessibleItems.map((item) => {
-                  const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+                  const isActive =
+                    pathname === item.href ||
+                    pathname.startsWith(item.href + "/") ||
+                    (item.href === "/units" &&
+                      (pathname === "/buildings" || pathname.startsWith("/buildings/")));
                   const Icon = item.icon;
 
                   return (
