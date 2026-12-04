@@ -209,7 +209,7 @@ function BuildingsAndUnitsContent() {
         }
       }
       if (query) {
-        const matchesUnit = u.unitNumber.toLowerCase().includes(query);
+        const matchesUnit = (u.unitNumber || "").toLowerCase().includes(query);
         const matchesBuilding = (u.buildingName || "").toLowerCase().includes(query);
         const matchesWing = (u.wingName || "").toLowerCase().includes(query);
         if (!matchesUnit && !matchesBuilding && !matchesWing) return false;
@@ -247,7 +247,8 @@ function BuildingsAndUnitsContent() {
     if (!query) return buildings;
     return buildings.filter(
       (b) =>
-        b.name.toLowerCase().includes(query) || b.code.toLowerCase().includes(query)
+        (b.name || "").toLowerCase().includes(query) ||
+        (b.code || "").toLowerCase().includes(query)
     );
   }, [buildings, towerSearch]);
 

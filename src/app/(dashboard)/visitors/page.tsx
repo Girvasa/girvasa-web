@@ -157,10 +157,10 @@ export default function VisitorsPage() {
     const query = searchQuery.trim().toLowerCase();
     const matched = records.find(
       (r) =>
-        r.passRef.toLowerCase().includes(query) ||
-        (r.passCode && r.passCode.toLowerCase().includes(query)) ||
-        r.visitorName.toLowerCase().includes(query) ||
-        r.unit.toLowerCase().includes(query)
+        (r.passRef || "").toLowerCase().includes(query) ||
+        (r.passCode || "").toLowerCase().includes(query) ||
+        (r.visitorName || "").toLowerCase().includes(query) ||
+        (r.unit || "").toLowerCase().includes(query)
     );
 
     if (matched) {
@@ -211,12 +211,13 @@ export default function VisitorsPage() {
       (filterTab === "EXPECTED" && r.status === "EXPECTED") ||
       (filterTab === "EXITED" && r.status === "EXITED");
 
+    const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
-      !searchQuery ||
-      r.visitorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.unit.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.passRef.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (r.vehicleNumber ? r.vehicleNumber.toLowerCase().includes(searchQuery.toLowerCase()) : false);
+      !q ||
+      (r.visitorName || "").toLowerCase().includes(q) ||
+      (r.unit || "").toLowerCase().includes(q) ||
+      (r.passRef || "").toLowerCase().includes(q) ||
+      (r.vehicleNumber || "").toLowerCase().includes(q);
 
     return matchesTab && matchesSearch;
   });
