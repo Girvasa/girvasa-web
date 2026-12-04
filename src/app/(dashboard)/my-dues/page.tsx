@@ -541,12 +541,14 @@ export default function MyDuesPage() {
                     {ownPayments.map((p) => (
                       <tr key={p.id}>
                         <td className="p-3.5 font-mono font-bold text-slate-900">
-                          {p.paymentNumber}
+                          {p.paymentReference || p.paymentNumber || p.id.substring(0, 8)}
                         </td>
-                        <td className="p-3.5 text-slate-500">{formatDate(p.paidAt || p.createdAt)}</td>
+                        <td className="p-3.5 text-slate-500">
+                          {formatDate(p.confirmedAt || p.paymentDate || p.paidAt || p.createdAt)}
+                        </td>
                         <td className="p-3.5 text-slate-700 font-medium">{p.paymentMethod}</td>
                         <td className="p-3.5 font-mono text-slate-600">
-                          {p.transactionReference || "—"}
+                          {p.externalReference || p.transactionReference || "—"}
                         </td>
                         <td className="p-3.5 text-right font-bold text-slate-900 tabular-nums">
                           {formatCurrency(p.amount)}

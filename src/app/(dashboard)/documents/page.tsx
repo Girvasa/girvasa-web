@@ -217,10 +217,12 @@ export default function DocumentsPage() {
   };
 
   const filteredDocs = documents.filter((doc) => {
+    const q = search.trim().toLowerCase();
     const matchesSearch =
-      doc.title.toLowerCase().includes(search.toLowerCase()) ||
-      doc.statutoryTag.toLowerCase().includes(search.toLowerCase()) ||
-      doc.uploadedByName.toLowerCase().includes(search.toLowerCase());
+      !q ||
+      (doc.title || "").toLowerCase().includes(q) ||
+      (doc.statutoryTag || "").toLowerCase().includes(q) ||
+      (doc.uploadedByName || "").toLowerCase().includes(q);
 
     const matchesCategory = selectedCategory === "ALL" || doc.category === selectedCategory;
     const matchesAccess = accessFilter === "ALL" || doc.accessScope === accessFilter;

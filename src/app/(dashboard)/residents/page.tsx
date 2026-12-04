@@ -316,11 +316,12 @@ export default function ResidentsPage() {
     if (occupancyFilter === "vacant" && item.occupancyType !== "VACANT") return false;
     if (kycFilter === "pending" && item.kycStatus === "VERIFIED") return false;
 
+    const q = search.trim().toLowerCase();
     if (
-      search &&
-      !item.name.toLowerCase().includes(search.toLowerCase()) &&
-      !item.unit.toLowerCase().includes(search.toLowerCase()) &&
-      !item.phone.includes(search)
+      q &&
+      !(item.name || "").toLowerCase().includes(q) &&
+      !(item.unit || "").toLowerCase().includes(q) &&
+      !(item.phone || "").includes(search.trim())
     ) {
       return false;
     }
