@@ -38,9 +38,11 @@ import {
   UserX,
   Home,
   Loader2,
+  Smartphone,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Modal } from "@/components/common/Modal";
+import { AppShareDownloadCard } from "@/components/common/AppShareDownloadCard";
 import { endpoints } from "@/lib/api/endpoints";
 import { useTenant } from "@/lib/tenant/TenantContext";
 import { formatDate } from "@/lib/utils";
@@ -99,7 +101,7 @@ interface ResidentProfile {
 }
 
 export default function ResidentsPage() {
-  const { activeSocietyId } = useTenant();
+  const { activeSocietyId, currentSociety } = useTenant();
   const [search, setSearch] = useState("");
   const [wingFilter, setWingFilter] = useState("all");
   const [occupancyFilter, setOccupancyFilter] = useState("all");
@@ -110,6 +112,7 @@ export default function ResidentsPage() {
   const [isDossierModalOpen, setIsDossierModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isShareAppModalOpen, setIsShareAppModalOpen] = useState(false);
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [isUpdatingRoles, setIsUpdatingRoles] = useState(false);
@@ -521,7 +524,15 @@ export default function ResidentsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsShareAppModalOpen(true)}
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-50 text-xs font-semibold shadow-sm transition-all"
+          >
+            <Smartphone className="w-4 h-4 text-emerald-700" />
+            <span>Share App (APK)</span>
+          </button>
           <button
             type="button"
             onClick={() => setIsImportModalOpen(true)}
@@ -1922,6 +1933,15 @@ export default function ResidentsPage() {
             </div>
           </form>
         )}
+      </Modal>
+      <Modal
+        isOpen={isShareAppModalOpen}
+        onClose={() => setIsShareAppModalOpen(false)}
+        title="Share & Download Girvasa Mobile App"
+        description="Distribute the verified Girvasa Dev Android app link or QR code to residents, tenants, and security staff."
+        maxWidth="2xl"
+      >
+        <AppShareDownloadCard societyName={currentSociety?.societyName} />
       </Modal>
     </div>
   );
