@@ -542,8 +542,8 @@ export default function BillingPage() {
         )}
 
         {/* Stepped Wizard Visual Ribbon */}
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-3 pt-2">
-          <div className="flex items-center gap-3 w-full lg:w-3/4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 w-full lg:flex-1">
             {/* Step 1 */}
             <div className="flex items-center gap-1.5 shrink-0">
               <div
@@ -563,7 +563,7 @@ export default function BillingPage() {
                 1. Billing Period
               </span>
             </div>
-            <div className={`flex-1 h-0.5 ${step1Done ? "bg-[#006a61]" : "bg-slate-200"}`} />
+            <div className={`hidden sm:block flex-1 h-0.5 ${step1Done ? "bg-[#006a61]" : "bg-slate-200"}`} />
 
             {/* Step 2 */}
             <div className="flex items-center gap-1.5 shrink-0">
@@ -590,7 +590,7 @@ export default function BillingPage() {
                 2. Charge Heads &amp; Rates
               </span>
             </div>
-            <div className={`flex-1 h-0.5 ${step2Done ? "bg-[#006a61]" : "bg-slate-200"}`} />
+            <div className={`hidden sm:block flex-1 h-0.5 ${step2Done ? "bg-[#006a61]" : "bg-slate-200"}`} />
 
             {/* Step 3 */}
             <div className="flex items-center gap-1.5 shrink-0">
@@ -617,7 +617,7 @@ export default function BillingPage() {
                 3. Calculation Preview
               </span>
             </div>
-            <div className={`flex-1 h-0.5 ${step4Done ? "bg-[#006a61]" : "bg-slate-200"}`} />
+            <div className={`hidden sm:block flex-1 h-0.5 ${step4Done ? "bg-[#006a61]" : "bg-slate-200"}`} />
 
             {/* Step 4 */}
             <div className="flex items-center gap-1.5 shrink-0">
@@ -636,7 +636,7 @@ export default function BillingPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 mt-2 lg:mt-0">
+          <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto justify-end mt-1 lg:mt-0">
             {canGenerateBills && (
               <button
                 type="button"
@@ -948,9 +948,9 @@ export default function BillingPage() {
 
         {/* Batch Actions Tray & Selection Bar */}
         <div className="p-4 bg-[#f2f3ff] flex flex-col md:flex-row items-center justify-between gap-3 text-xs border-t border-slate-200">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#ba1a1a] animate-pulse"></span>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full md:w-auto">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#ba1a1a] animate-pulse shrink-0"></span>
               <span className="font-bold text-slate-900">
                 {selectedRowIds.length} Overdue Units Selected
               </span>
@@ -960,7 +960,7 @@ export default function BillingPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 text-slate-500">
+          <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 shrink-0 w-full md:w-auto text-slate-500">
             <span>Showing 1 to {filteredRows.length} of {ledger.length} records</span>
             <div className="flex items-center gap-1">
               <button
@@ -990,9 +990,9 @@ export default function BillingPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Box 1: Sinking Fund Statutory Ratio */}
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-[#006a61]" />
+              <Shield className="w-5 h-5 text-[#006a61] shrink-0" />
               <span className="font-bold text-slate-900 text-sm">Bye-law 13(c) Fund Allocation</span>
             </div>
             <span className="px-2 py-0.5 rounded-lg bg-[#86f2e4]/30 text-[#006f66] text-xs font-semibold">
@@ -1002,7 +1002,7 @@ export default function BillingPage() {
           <p className="text-xs text-slate-500 mt-2 leading-relaxed">
             All incoming maintenance credits automatically bifurcate ₹238–₹525 directly into Saraswat Bank FD Account #...9041 without passing through operational pools.
           </p>
-          <div className="mt-4 pt-3 bg-[#f2f3ff] rounded-xl p-3 flex items-center justify-between text-xs">
+          <div className="mt-4 pt-3 bg-[#f2f3ff] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-slate-600">Target Reserve by March 2027:</span>
             <span className="font-bold text-[#070235] text-sm">₹30,00,000</span>
           </div>
@@ -1010,9 +1010,9 @@ export default function BillingPage() {
 
         {/* Box 2: BBPS Auto-Reconciliation Heartbeat */}
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Radio className="w-5 h-5 text-[#070235]" />
+              <Radio className="w-5 h-5 text-[#070235] shrink-0" />
               <span className="font-bold text-slate-900 text-sm">Bharat BillPay (BBPS) Engine</span>
             </div>
             <span className="flex items-center gap-1 text-xs text-[#006a61] font-bold">
@@ -1024,7 +1024,7 @@ export default function BillingPage() {
             Resident bills are discoverable on Google Pay, PhonePe, CRED, and BHIM via Biller ID:{" "}
             <span className="font-mono text-slate-900 font-bold">GIRVASA_SGV_CHS</span>. Zero manual ledger entry required.
           </p>
-          <div className="mt-4 pt-3 bg-[#f2f3ff] rounded-xl p-3 flex items-center justify-between text-xs">
+          <div className="mt-4 pt-3 bg-[#f2f3ff] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-slate-600">Instant Settlement T+0:</span>
             <span className="text-[#006a61] font-bold">Active via NPCI</span>
           </div>
@@ -1032,9 +1032,9 @@ export default function BillingPage() {
 
         {/* Box 3: Automated Interest & Late Fee Policy */}
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-slate-400" />
+              <Clock className="w-5 h-5 text-slate-400 shrink-0" />
               <span className="font-bold text-slate-900 text-sm">Defaulter Escalation Matrix</span>
             </div>
             <span className="px-2 py-0.5 rounded-lg bg-[#eaedff] text-slate-700 text-xs font-semibold">
@@ -1044,7 +1044,7 @@ export default function BillingPage() {
           <p className="text-xs text-slate-500 mt-2 leading-relaxed">
             Unsettled units beyond 21 Nov grace period receive WhatsApp intimation at 10:00 AM daily. On Day 45, automated legal demand note under Section 101 is compiled.
           </p>
-          <div className="mt-4 pt-3 bg-[#f2f3ff] rounded-xl p-3 flex items-center justify-between text-xs">
+          <div className="mt-4 pt-3 bg-[#f2f3ff] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-slate-600">Next Penalty Run:</span>
             <span className="text-[#ba1a1a] font-bold">22 Nov 2026, 00:01 AM</span>
           </div>
@@ -1060,13 +1060,13 @@ export default function BillingPage() {
       >
         {selectedBill && (
           <div className="space-y-4 text-xs">
-            <div className="flex items-center justify-between p-4 bg-[#f2f3ff] rounded-2xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#f2f3ff] rounded-2xl">
               <div>
                 <span className="text-[11px] text-slate-400 uppercase font-semibold">Billed Resident</span>
                 <div className="text-base font-bold text-slate-900">{selectedBill.member}</div>
                 <div className="text-slate-500">{selectedBill.occupancy}</div>
               </div>
-              <div className="text-right">
+              <div className="sm:text-right">
                 <span className="text-[11px] text-slate-400 uppercase font-semibold">Cycle</span>
                 <div className="text-sm font-bold text-[#070235]">
                   {(() => {
@@ -1087,7 +1087,7 @@ export default function BillingPage() {
               </div>
             </div>
 
-            <div className="border border-slate-200 rounded-xl overflow-hidden">
+            <div className="border border-slate-200 rounded-xl overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="bg-[#f2f3ff] text-slate-600 font-semibold">
                   <tr>

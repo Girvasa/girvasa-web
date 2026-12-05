@@ -223,12 +223,12 @@ export default function VisitorsPage() {
   });
 
   return (
-    <div className="flex flex-col w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 font-sans antialiased text-slate-900">
+    <div className="flex flex-col w-full max-w-[1600px] mx-auto py-2 space-y-6 font-sans antialiased text-slate-900">
       {/* 1. Command Header */}
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+      <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <h1 className="text-2xl font-bold tracking-tight text-[#1E293B]">
                 Visitor &amp; Gate Console
               </h1>
@@ -241,7 +241,7 @@ export default function VisitorsPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => fetchVisits()}
@@ -576,7 +576,7 @@ export default function VisitorsPage() {
         )}
 
         {/* Table Footer */}
-        <div className="p-4 bg-slate-50 flex items-center justify-between text-xs text-slate-500 border-t border-slate-200">
+        <div className="p-4 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-t border-slate-200">
           <span>Showing {filteredRecords.length} of {records.length} total entries</span>
           <span className="font-semibold text-[#1E293B]">Society Gate Console</span>
         </div>

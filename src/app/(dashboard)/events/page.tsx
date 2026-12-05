@@ -139,11 +139,11 @@ export default function EventsAndResolutionsPage() {
   const nextEvent = events.length > 0 ? [...events].sort((a, b) => (a.startDate || a.eventDate || "").localeCompare(b.startDate || b.eventDate || ""))[0] : null;
 
   return (
-    <div className="flex flex-col w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 font-sans antialiased text-[#131b2e]">
+    <div className="flex flex-col w-full max-w-[1600px] mx-auto py-2 space-y-8 font-sans antialiased text-[#131b2e]">
       {/* Top Breadcrumb & Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-100">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-[#47464f] uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#47464f] uppercase tracking-wider">
             <span>Community</span>
             <ChevronRight className="w-3.5 h-3.5 text-[#787680]" />
             <span>Events &amp; Polls</span>
@@ -461,8 +461,8 @@ export default function EventsAndResolutionsPage() {
 
               {/* EVENTS TAB */}
               {activeTab === "EVENTS" && (
-                <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 flex flex-col gap-5">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4 sm:p-6 flex flex-col gap-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div>
                       <h3 className="text-base font-bold text-[#070235]">Upcoming Community Events &amp; Assemblies</h3>
                       <p className="text-xs text-[#47464f]">Mandatory statutory convocations &amp; community gatherings</p>
@@ -693,7 +693,7 @@ export default function EventsAndResolutionsPage() {
         {selectedDossierItem && (
           <div className="space-y-4 text-xs">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-[#070235] text-sm">{selectedDossierItem.data.title}</span>
                 <span className="px-2 py-0.5 rounded bg-[#070235] text-white text-[10px] font-bold">
                   {selectedDossierItem.data.eventType || selectedDossierItem.data.pollType || "STATUTORY"}
@@ -701,7 +701,7 @@ export default function EventsAndResolutionsPage() {
               </div>
               <p className="text-slate-600 leading-relaxed">{selectedDossierItem.data.description}</p>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="p-3 rounded-lg border border-slate-100 bg-white">
                 <span className="text-slate-400 block text-[10px] uppercase font-bold">Schedule / Deadline</span>
                 <span className="text-slate-900 font-semibold text-xs mt-1 block">

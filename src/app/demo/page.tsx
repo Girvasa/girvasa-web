@@ -41,11 +41,11 @@ export default function DemoPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background font-sans text-on-surface">
       <WebsiteHeader />
-      <main className="w-full pt-16 flex-1 flex flex-col justify-center items-center py-space-xl px-gutter-mobile md:px-gutter">
+      <main className="w-full pt-16 flex-1 flex flex-col justify-center items-center py-space-xl">
         <div className="flex flex-col w-full">
           
           {/* Top Sovereign Trust Strip */}
-          <section className="w-full bg-primary text-on-primary py-space-sm px-gutter">
+          <section className="w-full bg-primary text-on-primary py-space-sm px-gutter-mobile md:px-gutter">
             <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-space-sm font-label-md text-label-md">
               <div className="flex items-center gap-space-sm">
                 <span className="inline-flex items-center justify-center w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
@@ -66,7 +66,7 @@ export default function DemoPage() {
           </section>
 
           {/* Main Hero Booking Split Section */}
-          <section className="w-full bg-background py-space-xl px-gutter">
+          <section className="w-full bg-background py-space-xl px-gutter-mobile md:px-gutter">
             <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
               
               {/* Left Column: Value Pitch & Institutional Proof */}
@@ -86,30 +86,30 @@ export default function DemoPage() {
 
                 {/* Visual Hero Metric Anchor: Real Society Ledger Preview Card */}
                 <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex flex-col gap-space-sm">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-space-sm">
-                      <span className="material-symbols-outlined text-secondary">account_balance</span>
+                      <span className="material-symbols-outlined text-secondary shrink-0">account_balance</span>
                       <div>
                         <div className="font-label-lg text-label-lg text-primary font-bold">Simulated Ledger Sync Engine</div>
                         <div className="font-label-sm text-label-sm text-on-surface-variant">Sample: Model Bye-Law No. 67 Maintenance Apportionment</div>
                       </div>
                     </div>
-                    <span className="px-space-sm py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm font-semibold">
+                    <span className="px-space-sm py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm font-semibold shrink-0">
                       Live Mock Data
                     </span>
                   </div>
 
                   {/* Micro Metric Bar Graph */}
-                  <div className="bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between gap-space-md">
+                  <div className="bg-surface-container-low rounded-lg p-space-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm sm:gap-space-md">
                     <div className="flex flex-col">
                       <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">Current Sinking Fund Ratio</span>
                       <span className="font-currency-lg text-currency-lg text-primary">99.4% Verified</span>
                     </div>
-                    <svg className="w-36 h-10 text-secondary" fill="none" viewBox="0 0 144 40">
+                    <svg className="w-36 h-10 text-secondary shrink-0 self-start sm:self-center" fill="none" viewBox="0 0 144 40">
                       <path d="M0 32 L20 28 L40 30 L60 18 L80 22 L100 12 L120 16 L144 4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5"></path>
                       <path d="M0 32 L20 28 L40 30 L60 18 L80 22 L100 12 L120 16 L144 4 V40 H0 Z" fill="currentColor" fillOpacity="0.12"></path>
                     </svg>
-                    <div className="flex flex-col text-right">
+                    <div className="flex flex-col sm:text-right">
                       <span className="font-label-sm text-label-sm text-on-surface-variant">Default Risk Reduction</span>
                       <span className="font-headline-sm text-headline-sm text-secondary font-bold">-82% In 90 Days</span>
                     </div>
@@ -147,12 +147,12 @@ export default function DemoPage() {
 
                 {/* Local 4-Step Onboarding Workflow Diagram */}
                 <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm border border-secondary/20">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-space-xs">
-                      <span className="material-symbols-outlined text-secondary text-[20px]">route</span>
+                      <span className="material-symbols-outlined text-secondary text-[20px] shrink-0">route</span>
                       <h3 className="font-label-lg text-label-lg font-bold text-primary">Hassle-Free Walkthrough &amp; Onboarding Process</h3>
                     </div>
-                    <span className="px-space-sm py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm font-semibold">
+                    <span className="px-space-sm py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm font-semibold shrink-0">
                       4-Step Go-Live
                     </span>
                   </div>
@@ -170,11 +170,11 @@ export default function DemoPage() {
 
                 {/* Real Housing Society Social Proof */}
                 <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex flex-col gap-space-sm">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-label-sm text-label-sm font-bold text-on-surface-variant uppercase tracking-wider">
                       Trusted by 500+ Housing Societies across Mumbai, Thane, Pune &amp; Navi Mumbai
                     </span>
-                    <span className="font-label-sm text-label-sm text-secondary font-semibold">99.8% Renewals</span>
+                    <span className="font-label-sm text-label-sm text-secondary font-semibold shrink-0">99.8% Renewals</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-sm pt-space-xs">
                     <div className="p-space-sm rounded-lg bg-surface-container-low flex flex-col justify-between">
@@ -202,7 +202,7 @@ export default function DemoPage() {
                 </div>
 
                 {/* Security & Commitment Badges */}
-                <div className="grid grid-cols-3 gap-space-md text-center">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-md text-center">
                   <div className="flex flex-col items-center gap-1">
                     <span className="material-symbols-outlined text-secondary text-[24px]">verified</span>
                     <span className="font-label-md text-label-md font-bold text-primary">Zero Commitment</span>

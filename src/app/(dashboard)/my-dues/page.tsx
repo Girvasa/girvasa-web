@@ -586,12 +586,12 @@ export default function MyDuesPage() {
       >
         {selectedInvoice && (
           <div className="space-y-4 text-xs">
-            <div className="p-3.5 rounded-xl bg-[#f2f3ff] flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-[#f2f3ff] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-[11px] text-slate-500 font-semibold uppercase">Flat</div>
                 <div className="text-sm font-bold text-[#070235]">{account?.unitName}</div>
               </div>
-              <div className="text-right">
+              <div className="sm:text-right">
                 <div className="text-[11px] text-slate-500 font-semibold uppercase">Due Date</div>
                 <div className="text-sm font-bold text-slate-900">
                   {selectedInvoice.dueDate ? formatDate(selectedInvoice.dueDate) : "—"}
@@ -693,7 +693,7 @@ export default function MyDuesPage() {
           ) : (
             <form onSubmit={handleSubmitUtr} className="space-y-4">
               <div className="p-3.5 rounded-xl bg-[#f2f3ff] border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold text-[#070235]">
                     Order {activeOrder.orderReference}
                   </span>
@@ -703,19 +703,19 @@ export default function MyDuesPage() {
                 </div>
 
                 {activeOrder.payeeUpiId && (
-                  <div className="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200">
-                    <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-slate-200">
+                    <div className="min-w-0 flex-1">
                       <div className="text-[10px] uppercase text-slate-400 font-bold">
                         Society UPI VPA
                       </div>
-                      <div className="font-mono font-bold text-slate-900">
+                      <div className="font-mono font-bold text-slate-900 break-all">
                         {activeOrder.payeeUpiId}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleCopy("upi", activeOrder.payeeUpiId)}
-                      className="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold inline-flex items-center gap-1"
+                      className="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold inline-flex items-center gap-1 shrink-0"
                     >
                       <Copy className="w-3 h-3" />
                       <span>{copiedField === "upi" ? "Copied" : "Copy"}</span>
@@ -726,17 +726,17 @@ export default function MyDuesPage() {
                 {activeOrder.bankAccountNumber && (
                   <div className="bg-white p-2.5 rounded-lg border border-slate-200 space-y-1">
                     <div className="flex items-center gap-1.5 text-[10px] uppercase text-slate-400 font-bold">
-                      <Landmark className="w-3 h-3" />
+                      <Landmark className="w-3 h-3 shrink-0" />
                       <span>NEFT / IMPS Bank Account ({activeOrder.bankName || "Society Bank"})</span>
                     </div>
-                    <div className="font-mono font-bold text-slate-900">
+                    <div className="font-mono font-bold text-slate-900 break-all">
                       A/C: {activeOrder.bankAccountNumber} • IFSC: {activeOrder.ifscCode}
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("UPI")}

@@ -195,47 +195,47 @@ export default function SettingsPage() {
       </div>
 
       {/* Clean Navigation Tabs */}
-      <div className="flex border-b border-slate-200 gap-6 text-xs font-semibold">
+      <div className="flex overflow-x-auto border-b border-slate-200 gap-4 sm:gap-6 text-xs font-semibold scrollbar-none">
         <button
           type="button"
           onClick={() => setActiveTab("PROFILE")}
-          className={`flex items-center gap-2 pb-3 transition-colors ${
+          className={`flex items-center gap-2 pb-3 shrink-0 whitespace-nowrap transition-colors ${
             activeTab === "PROFILE"
               ? "border-b-2 border-[#070235] text-[#070235] font-bold"
               : "text-slate-500 hover:text-slate-800"
           }`}
         >
-          <Building2 className="w-4 h-4" />
+          <Building2 className="w-4 h-4 shrink-0" />
           <span>Statutory Society Profile</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("BILLING")}
-          className={`flex items-center gap-2 pb-3 transition-colors ${
+          className={`flex items-center gap-2 pb-3 shrink-0 whitespace-nowrap transition-colors ${
             activeTab === "BILLING"
               ? "border-b-2 border-[#070235] text-[#070235] font-bold"
               : "text-slate-500 hover:text-slate-800"
           }`}
         >
-          <Calculator className="w-4 h-4" />
+          <Calculator className="w-4 h-4 shrink-0" />
           <span>Billing &amp; Reserve Formulas</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("SUBSCRIPTION")}
-          className={`flex items-center gap-2 pb-3 transition-colors ${
+          className={`flex items-center gap-2 pb-3 shrink-0 whitespace-nowrap transition-colors ${
             activeTab === "SUBSCRIPTION"
               ? "border-b-2 border-[#070235] text-[#070235] font-bold"
               : "text-slate-500 hover:text-slate-800"
           }`}
         >
-          <CreditCard className="w-4 h-4" />
+          <CreditCard className="w-4 h-4 shrink-0" />
           <span>SaaS Plan &amp; Subscription</span>
           {subData?.isExpiringSoon && (
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
           )}
           {subData?.isExpired && (
-            <span className="w-2 h-2 rounded-full bg-red-500" />
+            <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" />
           )}
         </button>
       </div>
@@ -243,7 +243,7 @@ export default function SettingsPage() {
       {/* Main Form Content */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column (8 cols): Active Tab Content */}
-        <div className="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+        <div className="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
           {activeTab !== "SUBSCRIPTION" ? (
             <form onSubmit={handleSave} className="space-y-6">
               {activeTab === "PROFILE" && (
@@ -335,7 +335,7 @@ export default function SettingsPage() {
                 <div className="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-[#eaedff]/30 border border-slate-200 shadow-sm">
                   <div className="flex items-center justify-between mb-3">
                     <div>
-                      <h2 className="text-sm font-bold text-[#070235] flex items-center gap-2">
+                      <h2 className="text-sm font-bold text-[#070235] flex flex-wrap items-center gap-2">
                         <span>Monthly Society Maintenance Rate</span>
                         <span className="text-[10px] bg-[#006a61]/10 text-[#006a61] px-2 py-0.5 rounded-full font-semibold">
                           Small Society Friendly
@@ -503,7 +503,7 @@ export default function SettingsPage() {
             </form>
           ) : (
             <div className="space-y-6">
-              <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+              <div className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-bold text-[#070235]">SaaS Subscription &amp; Tier Management</h2>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -521,7 +521,7 @@ export default function SettingsPage() {
               <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/70 via-indigo-50/40 to-white p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Current Society Plan</span>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                         subData?.status === "ACTIVE"

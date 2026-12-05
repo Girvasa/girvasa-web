@@ -110,11 +110,11 @@ export default function PollsPage() {
   const totalVotesAcrossAll = polls.reduce((sum, p) => sum + (p.totalVotes || p.totalVoters || 0), 0);
 
   return (
-    <div className="flex flex-col w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 font-sans antialiased text-[#131b2e]">
+    <div className="flex flex-col w-full max-w-[1600px] mx-auto py-2 space-y-8 font-sans antialiased text-[#131b2e]">
       {/* Top Breadcrumb & Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-100">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-[#47464f] uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#47464f] uppercase tracking-wider">
             <span>Community</span>
             <ChevronRight className="w-3.5 h-3.5 text-[#787680]" />
             <span className="text-[#070235] font-bold">Resident Polls &amp; E-Voting</span>
@@ -127,7 +127,7 @@ export default function PollsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={fetchPolls}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#47464f] hover:bg-slate-50 transition-colors shadow-sm"
@@ -475,7 +475,7 @@ export default function PollsPage() {
         {selectedPoll && (
           <div className="space-y-4 text-xs">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-[#070235] text-sm">{selectedPoll.title || selectedPoll.question}</span>
                 <span className="px-2 py-0.5 rounded bg-[#070235] text-white text-[10px] font-bold">
                   {selectedPoll.pollType || "DEMOCRATIC_BALLOT"}
@@ -488,13 +488,13 @@ export default function PollsPage() {
             <div className="space-y-2">
               <h4 className="font-bold text-[#070235] uppercase text-[10px] tracking-wider">Ballot Options &amp; Real-Time Distribution</h4>
               {(selectedPoll.options || []).map((opt) => (
-                <div key={opt.id} className="p-2.5 rounded-lg border border-slate-100 bg-white flex items-center justify-between">
+                <div key={opt.id} className="p-2.5 rounded-lg border border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-slate-800">{opt.optionText}</span>
                   <span className="font-mono font-bold text-[#006a61]">{opt.voteCount || 0} Votes</span>
                 </div>
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-3 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <div className="p-3 rounded-lg border border-slate-100 bg-white">
                 <span className="text-slate-400 block text-[10px] uppercase font-bold">Cryptographic Quorum</span>
                 <span className="text-slate-900 font-semibold text-xs mt-1 block">

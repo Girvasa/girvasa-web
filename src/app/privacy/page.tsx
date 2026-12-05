@@ -10,16 +10,16 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background font-sans text-on-surface">
       <WebsiteHeader />
-      <main className="w-full pt-16 flex-1 flex flex-col justify-center items-center py-space-xl px-gutter-mobile md:px-gutter">
+      <main className="w-full pt-16 flex-1 flex flex-col justify-center items-center py-space-xl">
         <div className="flex flex-col w-full">{/*  Header Section  */}
 <div className="w-full max-w-[1440px] mx-auto px-gutter-mobile md:px-gutter mb-space-lg">
   <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md pb-space-md border-t border-outline-variant/30 pt-space-xs">
     <div className="flex flex-col gap-space-xs">
-      <div className="flex items-center gap-space-xs"><span className="font-label-sm text-label-sm text-secondary font-semibold">GIRVASA PRIVACY &amp; COMPLIANCE</span><span className="text-outline-variant">•</span><span className="font-label-sm text-label-sm text-on-surface-variant">Effective: January 2026</span><span className="text-outline-variant">•</span><span className="font-label-sm text-label-sm text-secondary font-semibold">DPDP Act 2023 Ready</span></div>
+      <div className="flex flex-wrap items-center gap-space-xs"><span className="font-label-sm text-label-sm text-secondary font-semibold">GIRVASA PRIVACY &amp; COMPLIANCE</span><span className="text-outline-variant">•</span><span className="font-label-sm text-label-sm text-on-surface-variant">Effective: January 2026</span><span className="text-outline-variant">•</span><span className="font-label-sm text-label-sm text-secondary font-semibold">DPDP Act 2023 Ready</span></div>
       <h1 className="font-headline-xl text-headline-xl text-primary font-bold tracking-tight">Privacy Policy &amp; Data Protection Charter</h1>
       <p className="font-body-md text-body-md text-on-surface-variant max-w-3xl">A comprehensive, plain-English statutory disclosure of how Girvasa processes, protects, and safeguards resident, committee, and visitor data for Co-operative Housing Societies.</p>
     </div>
-    <div className="flex items-center gap-space-sm self-start md:self-auto shrink-0">
+    <div className="flex flex-wrap items-center gap-space-sm self-start md:self-auto shrink-0">
       <button 
         onClick={() => typeof window !== "undefined" && window.print()}
         className="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors" 

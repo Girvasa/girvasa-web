@@ -515,7 +515,7 @@ export default function ComplaintsPage() {
           maxWidth="lg"
         >
           <div className="space-y-4 text-xs">
-            <div className="rounded-xl bg-slate-50 p-4 border border-slate-100 flex justify-between items-start">
+            <div className="rounded-xl bg-slate-50 p-4 border border-slate-100 flex flex-col sm:flex-row justify-between items-start gap-3">
               <div>
                 <div className="text-base font-bold text-slate-900">{selectedComplaint.title}</div>
                 <div className="text-slate-500 mt-1">
@@ -523,7 +523,7 @@ export default function ComplaintsPage() {
                   {selectedComplaint.unitNumber}) on {formatDateTime(selectedComplaint.createdAt)}
                 </div>
               </div>
-              <div className="text-right space-y-1">
+              <div className="sm:text-right flex flex-wrap sm:flex-col items-center sm:items-end gap-1.5 sm:space-y-1">
                 {getPriorityBadge(selectedComplaint.priority)}
                 <div>{getStatusBadge(selectedComplaint.status)}</div>
               </div>
@@ -534,7 +534,7 @@ export default function ComplaintsPage() {
               <p className="text-slate-700 leading-relaxed">{selectedComplaint.description}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-xl border border-slate-100 p-3 bg-white">
                 <span className="text-[11px] font-bold text-slate-400 uppercase">Assigned Vendor / Staff</span>
                 <div className="text-sm font-bold text-slate-800 mt-0.5">{selectedComplaint.assignedToName}</div>
@@ -549,8 +549,8 @@ export default function ComplaintsPage() {
             </div>
 
             {/* Quick Transition Actions */}
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-              <div className="flex gap-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => handleUpdateStatus(selectedComplaint.id, "IN_PROGRESS")}
@@ -577,7 +577,7 @@ export default function ComplaintsPage() {
               <button
                 type="button"
                 onClick={() => setIsDetailOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold"
               >
                 Close
               </button>
@@ -606,7 +606,7 @@ export default function ComplaintsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-bold text-slate-700 mb-1">Affected Flat / Area</label>
               <select
