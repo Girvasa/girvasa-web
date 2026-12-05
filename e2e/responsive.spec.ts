@@ -43,10 +43,43 @@ test.describe("Responsive Viewport & Mobile Navigation", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 5);
   });
 
-  test("Tablet viewport: renders table pages (buildings, billing) cleanly", async ({ page }) => {
+  test("Mobile viewport (375x667): public & auth pages have no horizontal overflow and crisp login CTA buttons", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+
+    await page.goto("/login");
+    const continueBox = await page.getByRole("button", { name: /continue/i }).boundingBox();
+    expect(continueBox?.height ?? 0).toBeGreaterThanOrEqual(40);
+
+    for (const route of ["/login", "/register", "/", "/pricing", "/demo", "/terms", "/privacy", "/features", "/download"]) {
+      await page.goto(route);
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(overflow.scrollWidth, `Horizontal overflow on ${route} at 375px`).toBeLessThanOrEqual(
+        overflow.clientWidth + 2
+      );
+    }
+  });
+
+  test("Mobile viewport (375x667): renders dashboard pages cleanly without horizontal overflow", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    for (const route of ["/dashboard", "/settings", "/billing", "/units", "/residents", "/complaints", "/my-dues"]) {
+      await page.goto(route);
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(overflow.scrollWidth, `Horizontal overflow on ${route} at 375px`).toBeLessThanOrEqual(
+        overflow.clientWidth + 2
+      );
+    }
+  });
+
+  test("Tablet viewport: renders table pages (units, billing) cleanly", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto("/buildings");
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "buildings-tablet.png") });
+    await page.goto("/units");
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "units-tablet.png") });
 
     await page.goto("/billing");
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "billing-tablet.png") });

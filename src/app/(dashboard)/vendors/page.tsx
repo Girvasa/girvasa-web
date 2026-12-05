@@ -189,14 +189,14 @@ export default function VendorsPage() {
       {/* Sub-Header & Breadcrumb Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-col">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 uppercase tracking-wider font-semibold mb-0.5">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 uppercase tracking-wider font-semibold mb-0.5">
             <span>Operations</span>
             <span>&rsaquo;</span>
             <span>Vendors &amp; AMCs</span>
             <span>&rsaquo;</span>
             <span className="text-[#070235] font-semibold">Vendor Directory</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h1 className="text-2xl font-bold tracking-tight text-[#070235]">
               Vendors &amp; Annual Maintenance Contracts (AMC)
             </h1>

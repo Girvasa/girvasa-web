@@ -442,7 +442,7 @@ export default function AuditPage() {
         const badge = getDomainBadge(l.eventType);
         return (
           <div className="flex flex-col max-w-md py-1">
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
               <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold flex items-center gap-1 ${badge.bg}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`}></span>
                 {badge.label}
@@ -533,7 +533,7 @@ export default function AuditPage() {
       {/* Page Title & Main Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Society Activity &amp; Audit Log
             </h1>
@@ -655,7 +655,7 @@ export default function AuditPage() {
           </select>
 
           {/* Time Preset Buttons */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
             {DATE_PRESETS.map((p) => (
               <button
                 key={p.id}
@@ -766,7 +766,7 @@ export default function AuditPage() {
               recorded events
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
               <div className="flex items-center gap-1.5 text-slate-500">
                 <span>Per Page:</span>
                 <select

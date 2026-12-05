@@ -98,7 +98,7 @@ export function WebsiteFooter() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="treasurer@society.org"
-                    className="flex-1 px-3 py-1.5 text-xs rounded-lg bg-surface border border-outline-variant/40 focus:outline-none focus:ring-1 focus:ring-secondary text-primary"
+                    className="min-w-0 flex-1 px-3 py-1.5 text-xs rounded-lg bg-surface border border-outline-variant/40 focus:outline-none focus:ring-1 focus:ring-secondary text-primary"
                   />
                   <button
                     type="submit"

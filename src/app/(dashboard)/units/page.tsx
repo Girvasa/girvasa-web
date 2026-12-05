@@ -1100,9 +1100,9 @@ function BuildingsAndUnitsContent() {
                 return (
                   <div
                     key={floor}
-                    className="flex items-center gap-2 p-1.5 rounded-lg bg-slate-50 border border-slate-100"
+                    className="flex flex-col sm:flex-row sm:items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-100"
                   >
-                    <div className="w-20 shrink-0 text-center text-xs font-bold text-[#070235] bg-white py-2 rounded shadow-sm">
+                    <div className="w-full sm:w-20 shrink-0 text-center text-xs font-bold text-[#070235] bg-white py-1.5 sm:py-2 rounded shadow-sm">
                       Floor {floor}
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 flex-1 text-xs">
@@ -1171,7 +1171,7 @@ function BuildingsAndUnitsContent() {
                 Structural towers, wing subdivisions, and floor counts registered for this society.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
               <div className="relative w-full sm:w-64">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <Input
@@ -1364,7 +1364,7 @@ function BuildingsAndUnitsContent() {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Unit / Flat Number
@@ -1393,7 +1393,7 @@ function BuildingsAndUnitsContent() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Unit Configuration
@@ -1559,7 +1559,7 @@ function BuildingsAndUnitsContent() {
                   {parsedRows.filter((r) => r.isValid).length} Ready to Ingest
                 </span>
               </div>
-              <div className="max-h-44 overflow-y-auto rounded-xl border border-slate-200 text-xs">
+              <div className="max-h-44 overflow-auto rounded-xl border border-slate-200 text-xs">
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-slate-50 text-slate-500 text-[10px] uppercase sticky top-0 border-b border-slate-200">
                     <tr>
@@ -1663,12 +1663,12 @@ function BuildingsAndUnitsContent() {
           maxWidth="lg"
         >
           <div className="space-y-4 pt-1 text-xs">
-            <div className="flex items-center justify-between p-4 bg-[#f2f3ff] rounded-2xl border border-slate-100">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#070235] text-white flex items-center justify-center font-bold text-base shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#f2f3ff] rounded-2xl border border-slate-100">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#070235] text-white flex items-center justify-center font-bold text-base shadow-sm">
                   {selectedUnit.unitNumber}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-bold text-slate-900 text-sm">
                     {selectedUnit.buildingName || "Building"} &bull; Floor {selectedUnit.floorNumber}
                   </h3>
@@ -1678,7 +1678,7 @@ function BuildingsAndUnitsContent() {
                   </span>
                 </div>
               </div>
-              <div className="text-right">
+              <div className="sm:text-right">
                 {getStatusBadge(selectedUnit.status)}
                 <span className="text-[11px] text-slate-400 block mt-1">
                   Assessable:{" "}
@@ -1742,7 +1742,7 @@ function BuildingsAndUnitsContent() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
               <Link
                 href="/residents"
                 className="text-xs font-semibold text-[#006a61] hover:underline flex items-center gap-1"

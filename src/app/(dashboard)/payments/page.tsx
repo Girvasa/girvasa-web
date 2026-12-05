@@ -397,7 +397,7 @@ export default function PaymentsPage() {
   });
 
   return (
-    <div className="flex flex-col w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 font-sans antialiased text-[#131b2e]">
+    <div className="flex flex-col w-full max-w-[1600px] mx-auto py-2 space-y-8 font-sans antialiased text-[#131b2e]">
       {/* Breadcrumb & Top Bar */}
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6">
         <div className="flex flex-col gap-1.5">
@@ -1205,7 +1205,7 @@ export default function PaymentsPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Society Official UPI VPA *</label>
               <Input
@@ -1235,7 +1235,7 @@ export default function PaymentsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Bank Name *</label>
               <Input

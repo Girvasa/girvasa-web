@@ -10,20 +10,20 @@ export default function TermsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background font-sans text-on-surface">
       <WebsiteHeader />
-      <main className="w-full pt-16 flex-1 flex flex-col justify-center items-center py-space-xl px-gutter-mobile md:px-gutter">
+      <main className="w-full pt-16 flex-1 flex flex-col justify-center items-center py-space-xl">
         <div className="flex flex-col w-full">
 <div className="w-full max-w-[1600px] mx-auto px-gutter-mobile md:px-gutter py-space-lg">
 <div className="mb-space-lg flex flex-wrap items-center justify-between gap-space-sm pb-space-sm border-b border-outline-variant/20">
-<div className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
+<div className="flex flex-wrap items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
 <span className="">Girvasa Legal Portal</span>
 <span className="text-outline-variant">/</span>
 <span className="text-secondary font-semibold">Governance &amp; Statutory Agreements</span>
 </div>
-<div className="flex items-center gap-space-sm">
-<span className="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-secondary-fixed/30 text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold"><span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span> Statutory SaaS Agreement • Maharashtra Co-operative Societies Act 1960 &amp; DPDP Act 2023 Compliant</span>
+<div className="flex flex-wrap items-center gap-space-sm">
+<span className="inline-flex items-center gap-1.5 px-space-sm py-1 sm:py-0.5 rounded-xl sm:rounded-full bg-secondary-fixed/30 text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold"><span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse shrink-0"></span> Statutory SaaS Agreement • Maharashtra Co-operative Societies Act 1960 &amp; DPDP Act 2023 Compliant</span>
 <button 
   onClick={() => typeof window !== "undefined" && window.print()}
-  className="px-space-md py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-md text-label-md font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
+  className="px-space-md py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-md text-label-md font-semibold flex items-center gap-1.5 transition-colors shadow-sm shrink-0"
   type="button"
 >
   <span className="material-symbols-outlined text-[16px]">print</span>

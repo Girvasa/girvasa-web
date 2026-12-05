@@ -221,7 +221,7 @@ export default function NoticesPage() {
       <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs text-slate-400 uppercase tracking-wider mb-1">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400 uppercase tracking-wider mb-1">
               <span>Community</span>
               <ChevronRight className="w-3.5 h-3.5" />
               <span className="text-slate-700 font-semibold">Statutory Notices & Circulars</span>

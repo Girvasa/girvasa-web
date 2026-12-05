@@ -191,7 +191,7 @@ export default function ParkingPage() {
       {/* Header Banner & Action Matrix */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
             <h1 className="text-2xl font-bold tracking-tight text-[#070235]">
               Parking Bay Inventory &amp; Allotment Console
             </h1>

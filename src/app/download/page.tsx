@@ -14,17 +14,17 @@ function DownloadPageContent() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <header className="w-full bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between">
+      <header className="w-full bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
         <Link href="/" className="flex items-center gap-2 text-[#070235] font-extrabold text-base">
-          <Building2 className="w-5 h-5 text-[#006a61]" />
+          <Building2 className="w-5 h-5 text-[#006a61] shrink-0" />
           <span>Girvasa Society OS</span>
         </Link>
 
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#070235]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#070235] whitespace-nowrap"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
           <span>Admin &amp; Accountant Portal</span>
         </Link>
       </header>
