@@ -33,11 +33,11 @@ export default function FeaturesPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background font-sans text-on-surface">
       <WebsiteHeader />
-      <main className="w-full pt-16 flex-1 flex flex-col justify-center items-center py-space-xl px-gutter-mobile md:px-gutter">
+      <main className="w-full pt-16 flex-1 flex flex-col justify-center items-center py-space-xl">
         <div className="flex flex-col w-full">
           {/* Hero Section & System Topology Overview */}
           <section className="relative w-full bg-primary text-on-primary py-space-xl overflow-hidden">
-            <div className="w-full max-w-[1600px] mx-auto px-gutter flex flex-col gap-space-xl">
+            <div className="w-full max-w-[1600px] mx-auto px-gutter-mobile md:px-gutter flex flex-col gap-space-xl">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
                 <div className="lg:col-span-5 flex flex-col gap-space-md">
                   <div className="inline-flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-surface-container-high/20 self-start text-secondary-fixed">
@@ -81,7 +81,7 @@ export default function FeaturesPage() {
               </div>
 
               {/* Fast Jump Module Cards */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-space-sm pt-space-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-space-sm pt-space-xs">
                 <button 
                   onClick={() => setActiveTab("billing")}
                   className={`flex items-center gap-space-xs p-space-sm rounded-lg transition-all text-left ${
@@ -124,7 +124,7 @@ export default function FeaturesPage() {
 
           {/* Deep-Dive Pillar Overview: Architecture & Ecosystem */}
           <section className="w-full bg-surface-container-low py-space-xl border-b border-surface-container-high/40">
-            <div className="w-full max-w-[1600px] mx-auto px-gutter flex flex-col gap-space-lg items-center text-center">
+            <div className="w-full max-w-[1600px] mx-auto px-gutter-mobile md:px-gutter flex flex-col gap-space-lg items-center text-center">
               <div className="flex flex-col items-center gap-space-xs max-w-2xl">
                 <div className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-secondary/10 text-secondary border border-secondary/20">
                   <span className="material-symbols-outlined text-[14px]">hub</span>
@@ -171,7 +171,7 @@ export default function FeaturesPage() {
 
           {/* Module Filter Tab Bar */}
           <section className="w-full py-space-md bg-surface-container-lowest sticky top-16 z-30 border-b border-surface-container-high/60 shadow-sm" id="all-modules">
-            <div className="w-full max-w-[1600px] mx-auto px-gutter flex items-center justify-between gap-space-md overflow-x-auto">
+            <div className="w-full max-w-[1600px] mx-auto px-gutter-mobile md:px-gutter flex items-center justify-between gap-space-md overflow-x-auto">
               <span className="font-label-sm text-label-sm font-bold text-on-surface-variant uppercase tracking-wider hidden md:inline">
                 Module Filter:
               </span>
@@ -228,7 +228,7 @@ export default function FeaturesPage() {
 
           {/* Feedback Notice Toast */}
           {downloadNotice && (
-            <div className="w-full max-w-[1600px] mx-auto px-gutter pt-space-sm">
+            <div className="w-full max-w-[1600px] mx-auto px-gutter-mobile md:px-gutter pt-space-sm">
               <div className="p-space-sm rounded-lg bg-secondary/15 border border-secondary text-primary font-label-md flex items-center justify-between gap-space-sm animate-fade-in">
                 <div className="flex items-center gap-space-xs">
                   <CheckCircle2 className="w-5 h-5 text-secondary shrink-0" />
@@ -241,13 +241,13 @@ export default function FeaturesPage() {
 
           {/* Detailed Pillars Deep Dive */}
           <section className="w-full py-space-xl bg-surface">
-            <div className="w-full max-w-[1600px] mx-auto px-gutter flex flex-col gap-space-xl">
+            <div className="w-full max-w-[1600px] mx-auto px-gutter-mobile md:px-gutter flex flex-col gap-space-xl">
               
               {/* Module 1: Billing & Accounting */}
               {(activeTab === "all" || activeTab === "billing") && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start pb-space-xl border-b border-surface-container-high/40" id="billing-accounting">
                   <div className="lg:col-span-5 flex flex-col gap-space-md">
-                    <div className="flex items-center gap-space-xs text-secondary">
+                    <div className="flex flex-wrap items-center gap-space-xs text-secondary">
                       <span className="font-label-sm text-label-sm uppercase tracking-wider font-bold">Module 01</span>
                       <span className="px-space-xs py-0.5 rounded bg-secondary/10 text-secondary font-label-sm text-label-sm font-semibold">
                         MCS Bye-Law 166 &amp; 167 Compliant
@@ -539,7 +539,7 @@ export default function FeaturesPage() {
 
           {/* Bottom Conversion Callout Banner */}
           <section className="w-full bg-primary-container text-on-primary py-space-xl">
-            <div className="w-full max-w-[1600px] mx-auto px-gutter flex flex-col md:flex-row items-center justify-between gap-space-lg">
+            <div className="w-full max-w-[1600px] mx-auto px-gutter-mobile md:px-gutter flex flex-col md:flex-row items-center justify-between gap-space-lg">
               <div className="flex flex-col max-w-2xl gap-space-xs">
                 <h3 className="font-headline-xl text-headline-xl font-bold tracking-tight text-on-primary">
                   Ready to audit-proof your society operations?

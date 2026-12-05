@@ -283,7 +283,7 @@ export default function AmenitiesPage() {
               Clubhouse, banquet hall, guest rooms, and sports court bookings with slot quotas and deposit reconciliation.
             </p>
           </div>
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={fetchData}
@@ -391,11 +391,11 @@ export default function AmenitiesPage() {
         {/* Left Area: 8 Columns */}
         <div className="lg:col-span-8 flex flex-col gap-4">
           <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center p-1 bg-slate-100 rounded-xl text-xs">
+            <div className="flex flex-wrap sm:flex-nowrap items-center p-1 bg-slate-100 rounded-xl text-xs gap-1">
               <button
                 type="button"
                 onClick={() => setViewMode("bookings")}
-                className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all ${
+                className={`px-3 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all ${
                   viewMode === "bookings"
                     ? "bg-white shadow-sm text-[#070235] font-bold"
                     : "text-slate-600 hover:text-slate-900"
@@ -406,7 +406,7 @@ export default function AmenitiesPage() {
               <button
                 type="button"
                 onClick={() => setViewMode("facilities")}
-                className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all ${
+                className={`px-3 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all ${
                   viewMode === "facilities"
                     ? "bg-white shadow-sm text-[#070235] font-bold"
                     : "text-slate-600 hover:text-slate-900"
@@ -581,7 +581,7 @@ export default function AmenitiesPage() {
       >
         {selectedBooking && (
           <div className="space-y-4 pt-1 text-xs">
-            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
+            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 className="font-bold text-slate-900 text-sm">
                   {selectedBooking.amenityName || "Community Amenity"}
@@ -593,7 +593,7 @@ export default function AmenitiesPage() {
               <div>{getBookingBadge(selectedBooking.status)}</div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl border border-slate-100 bg-white shadow-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl border border-slate-100 bg-white shadow-xs">
               <div>
                 <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block">Resident</span>
                 <span className="font-semibold text-slate-800 text-xs mt-0.5 block">{selectedBooking.bookedByName || "Resident Member"}</span>

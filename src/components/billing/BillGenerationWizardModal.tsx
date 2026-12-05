@@ -326,7 +326,7 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
     >
       <div className="space-y-5 text-xs">
         {/* Stepper Header */}
-        <div className="flex items-center gap-2 bg-[#f2f3ff] px-4 py-3 rounded-xl">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 bg-[#f2f3ff] px-3 sm:px-4 py-3 rounded-xl">
           {[
             { num: 1 as WizardStep, label: "1. Billing Period" },
             { num: 2 as WizardStep, label: "2. Calculation Preview" },
@@ -362,7 +362,7 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                 </div>
                 {idx < 2 && (
                   <div
-                    className={`flex-1 h-0.5 ${
+                    className={`hidden sm:block flex-1 h-0.5 ${
                       step > item.num ? "bg-[#006a61]" : "bg-slate-200"
                     }`}
                   />
@@ -436,7 +436,7 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
           </div>
         ) : step === 1 ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-sm text-[#070235]">Select Target Billing Period</span>
               <button
                 type="button"
@@ -460,7 +460,7 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                   return (
                     <label
                       key={period.id}
-                      className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${
+                      className={`flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border cursor-pointer transition-colors ${
                         isSelected
                           ? "border-[#070235] bg-[#f2f3ff]"
                           : "border-slate-200 bg-white hover:bg-slate-50"
@@ -682,7 +682,7 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                   </div>
                 ) : previewResult ? (
                   <div className="border border-slate-200 rounded-xl overflow-hidden">
-                    <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-slate-900">
                         Unit {previewResult.buildingName ? `${previewResult.buildingName} - ` : ""}
                         {previewResult.unitNumber}
@@ -691,7 +691,8 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                         Area: {previewResult.areaSqft != null ? `${previewResult.areaSqft} sq.ft` : "N/A"}
                       </span>
                     </div>
-                    <table className="w-full text-left text-xs">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
                       <thead className="bg-[#f2f3ff] text-slate-600 font-semibold">
                         <tr>
                           <th className="p-2.5">Charge Head</th>
@@ -730,7 +731,8 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                           </td>
                         </tr>
                       </tbody>
-                    </table>
+                      </table>
+                    </div>
                   </div>
                 ) : null}
               </div>
@@ -740,7 +742,7 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-3 border-t border-slate-200">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => {
@@ -797,7 +799,7 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-200">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     disabled={isSubmitting}
@@ -836,9 +838,9 @@ export const BillGenerationWizardModal: React.FC<BillGenerationWizardModalProps>
                       : "bg-emerald-50 border-emerald-200"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 font-bold text-sm text-slate-900">
-                      <CheckCircle2 className="w-5 h-5 text-[#006a61]" />
+                      <CheckCircle2 className="w-5 h-5 text-[#006a61] shrink-0" />
                       <span>Billing Run {runResult.runNumber}</span>
                     </div>
                     <span className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 font-bold text-[11px] text-slate-800">

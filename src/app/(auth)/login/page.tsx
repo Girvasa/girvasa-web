@@ -300,25 +300,25 @@ export default function LoginPage() {
     <div className="bg-[#F8FAFC] font-sans text-[#1E293B] antialiased min-h-screen flex flex-col justify-between">
       {/* Top Header */}
       <header className="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200">
-        <div className="h-16 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2.5">
-              <GirvasaLogo size={34} variant="plated" className="rounded-lg" />
+        <div className="h-16 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-6 min-w-0">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <GirvasaLogo size={34} variant="plated" className="rounded-lg shrink-0" />
               <div className="flex flex-col">
                 <span className="text-base font-bold tracking-tight text-[#1E293B] leading-none">GIRVASA</span>
                 <span className="text-[10px] text-[#64748B] uppercase tracking-wider font-semibold">Society OS</span>
               </div>
             </div>
             <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-[#107A48] border border-emerald-200/60">
-              <ShieldCheck className="w-3.5 h-3.5" />
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
               <span className="text-xs font-semibold">256-Bit Encrypted MCS-Compliant Gateway</span>
             </div>
           </div>
 
           {process.env.NEXT_PUBLIC_SUPPORT_PHONE && (
-            <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
-              <Phone className="w-3.5 h-3.5 text-[#107A48]" />
-              <span>Support:</span>
+            <div className="flex items-center gap-1.5 text-xs text-[#64748B] shrink-0 whitespace-nowrap">
+              <Phone className="w-3.5 h-3.5 text-[#107A48] shrink-0" />
+              <span className="hidden sm:inline">Support:</span>
               <a
                 className="font-semibold text-[#1E293B] hover:underline"
                 href={`tel:${process.env.NEXT_PUBLIC_SUPPORT_PHONE}`}
@@ -331,16 +331,16 @@ export default function LoginPage() {
       </header>
 
       {/* Main Content Area */}
-      <main className="w-full pt-20 flex-1 flex flex-col justify-center items-center py-10 px-4 sm:px-6">
-        <div className="w-full max-w-[580px] bg-white rounded-2xl shadow-xl shadow-slate-900/5 p-6 sm:p-10 relative overflow-hidden border border-slate-200">
+      <main className="w-full flex-1 flex flex-col items-center pt-24 pb-10 px-4 sm:px-6">
+        <div className="my-auto w-full max-w-[580px] bg-white rounded-2xl shadow-xl shadow-slate-900/5 p-5 sm:p-10 relative overflow-hidden border border-slate-200">
           {/* Subtle Background Glow */}
           <div className="absolute -right-20 -top-20 w-56 h-56 rounded-full bg-gradient-to-br from-[#107A48]/10 via-[#1E293B]/5 to-transparent blur-2xl pointer-events-none"></div>
           <div className="absolute -left-20 -bottom-20 w-56 h-56 rounded-full bg-gradient-to-tr from-emerald-50 to-transparent blur-2xl pointer-events-none"></div>
 
           {/* Compliance Top Badge & Titles */}
           <div className="relative z-10 flex flex-col items-center text-center">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-[#1E293B] text-[11px] uppercase tracking-wider mb-3 shadow-sm font-semibold">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#107A48]" />
+            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-[#1E293B] text-[10px] sm:text-[11px] uppercase tracking-wider mb-3 shadow-sm font-semibold">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#107A48] shrink-0" />
               <span>MCS Act &amp; Model Bye-Laws Compliant</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1E293B]">
@@ -353,19 +353,19 @@ export default function LoginPage() {
 
           {/* Step Indicator Toggle */}
           <div className="relative z-10 mt-6 flex items-center justify-center">
-            <div className="inline-flex p-1 rounded-xl bg-slate-100 shadow-sm text-xs font-semibold">
+            <div className="w-full grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 shadow-sm text-[11px] sm:text-xs font-semibold">
               <button
                 onClick={() => {
                   setStep("PHONE");
                   setError(null);
                 }}
-                className={`flex items-center gap-2 px-4 py-1.5 rounded-lg transition-all ${
+                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-1.5 rounded-lg text-center transition-all ${
                   step === "PHONE" ? "bg-white text-[#1E293B] shadow-sm font-bold" : "text-[#64748B]"
                 }`}
                 type="button"
               >
-                <span className={`w-2 h-2 rounded-full ${step === "PHONE" ? "bg-[#107A48]" : "bg-slate-400"}`}></span>
-                Step 1: Mobile Phone
+                <span className={`w-2 h-2 shrink-0 rounded-full ${step === "PHONE" ? "bg-[#107A48]" : "bg-slate-400"}`}></span>
+                <span>Step 1: Mobile Phone</span>
               </button>
               <button
                 onClick={() => {
@@ -373,19 +373,21 @@ export default function LoginPage() {
                   else if (requestId) setStep("OTP");
                 }}
                 disabled={!requestId && step !== "OTP" && step !== "PIN" && step !== "PIN_SETUP" && step !== "FORGOT_PIN"}
-                className={`flex items-center gap-2 px-4 py-1.5 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-1.5 rounded-lg text-center transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                   step !== "PHONE" ? "bg-white text-[#1E293B] shadow-sm font-bold" : "text-[#64748B]"
                 }`}
                 type="button"
               >
-                <span className={`w-2 h-2 rounded-full ${step !== "PHONE" ? "bg-[#107A48]" : "bg-slate-400"}`}></span>
-                {step === "PIN"
-                  ? "Step 2: 4-Digit PIN"
-                  : step === "PIN_SETUP"
-                    ? "Step 3: Set Login PIN"
-                    : step === "FORGOT_PIN"
-                      ? "Reset Login PIN"
-                      : "Step 2: OTP Verification"}
+                <span className={`w-2 h-2 shrink-0 rounded-full ${step !== "PHONE" ? "bg-[#107A48]" : "bg-slate-400"}`}></span>
+                <span>
+                  {step === "PIN"
+                    ? "Step 2: 4-Digit PIN"
+                    : step === "PIN_SETUP"
+                      ? "Step 3: Set Login PIN"
+                      : step === "FORGOT_PIN"
+                        ? "Reset Login PIN"
+                        : "Step 2: OTP Verification"}
+                </span>
               </button>
             </div>
           </div>
@@ -405,13 +407,13 @@ export default function LoginPage() {
                   Mobile Number
                 </label>
                 <div className={`flex items-stretch bg-white rounded-xl border ${error ? "border-rose-400 ring-1 ring-rose-400" : "border-slate-200 focus-within:border-[#107A48] focus-within:ring-1 focus-within:ring-[#107A48]"} shadow-sm transition-all`}>
-                  <div className="flex items-center gap-1.5 px-3.5 bg-slate-50 rounded-l-xl text-xs font-semibold text-[#1E293B] border-r border-slate-200">
+                  <div className="flex items-center gap-1.5 px-2.5 sm:px-3.5 shrink-0 bg-slate-50 rounded-l-xl text-xs font-semibold text-[#1E293B] border-r border-slate-200">
                     <span className="text-base leading-none">🇮🇳</span>
                     <span>+91</span>
                   </div>
-                  <div className="relative flex-1">
+                  <div className="relative flex-1 min-w-0">
                     <input
-                      className="w-full h-11 px-3.5 text-sm text-[#1E293B] bg-transparent outline-none rounded-r-xl tracking-wide placeholder:text-slate-400 font-medium"
+                      className="w-full h-11 px-2.5 sm:px-3.5 text-[13px] sm:text-sm text-[#1E293B] bg-transparent outline-none rounded-r-xl tracking-wide placeholder:text-slate-400 font-medium"
                       id="mobile-number-input"
                       maxLength={10}
                       placeholder="Enter 10-digit mobile number"
@@ -436,22 +438,22 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   disabled={isLoading}
-                  className="flex-1 h-11 bg-[#107A48] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md hover:bg-[#0D623A] transition-all disabled:opacity-60"
+                  className="w-full h-11 bg-[#107A48] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md hover:bg-[#0D623A] transition-all disabled:opacity-60"
                   type="submit"
                 >
                   <span>{isLoading ? "Checking..." : "Continue"}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
                 <button
                   disabled={isLoading}
                   type="button"
                   onClick={(e) => handleRequestOtp("WHATSAPP", "SIGN_IN", e)}
-                  className="flex-1 h-11 bg-[#25D366] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md hover:bg-[#1EBE5D] transition-all disabled:opacity-60"
+                  className="w-full h-11 bg-[#25D366] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md hover:bg-[#1EBE5D] transition-all disabled:opacity-60"
                 >
-                  <span className="inline-flex items-center justify-center rounded-full bg-white/95 p-0.5">
+                  <span className="inline-flex items-center justify-center rounded-full bg-white/95 p-0.5 shrink-0">
                     <WhatsAppIcon className="w-3.5 h-3.5" />
                   </span>
                   <span>{isLoading && activeChannel === "WHATSAPP" ? "Dispatching..." : "WhatsApp OTP"}</span>
@@ -488,10 +490,10 @@ export default function LoginPage() {
           {/* Step 2A: Trusted Browser 4-Digit PIN */}
           {step === "PIN" && (
             <form onSubmit={handlePinLogin} className="relative z-10 mt-6 flex flex-col gap-4">
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="w-5 h-5 text-[#107A48]" />
-                  <div className="text-xs">
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <ShieldCheck className="w-5 h-5 text-[#107A48] shrink-0" />
+                  <div className="text-xs min-w-0">
                     <span className="font-bold text-[#1E293B] block">Trusted Browser Recognized</span>
                     <span className="text-[#475569]">Signing in to +91 {mobileNumber.replace(/^\+91/, "")} without OTP</span>
                   </div>
@@ -502,14 +504,14 @@ export default function LoginPage() {
                     setStep("PHONE");
                     setError(null);
                   }}
-                  className="text-xs font-semibold text-[#107A48] hover:underline"
+                  className="text-xs font-semibold text-[#107A48] hover:underline shrink-0"
                 >
                   Change
                 </button>
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <label className="text-xs font-semibold text-[#1E293B]">
                     Enter Your 4-Digit Login PIN
                   </label>
@@ -547,7 +549,7 @@ export default function LoginPage() {
                 <span>{isLoading ? "Signing In..." : "Sign In with PIN"}</span>
               </button>
 
-              <div className="flex items-center justify-between text-xs pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -591,8 +593,8 @@ export default function LoginPage() {
           {step === "OTP" && (
             <form onSubmit={handleVerifyOtp} className="relative z-10 mt-6 flex flex-col gap-4">
               {/* Dispatch Alert */}
-              <div className="p-3.5 rounded-xl bg-[#F1F5F9] border border-slate-200 flex items-start justify-between gap-3 shadow-sm">
-                <div className="flex items-start gap-3">
+              <div className="p-3.5 rounded-xl bg-[#F1F5F9] border border-slate-200 flex flex-wrap items-start justify-between gap-3 shadow-sm">
+                <div className="flex items-start gap-3 min-w-0 flex-1">
                   {activeChannel === "WHATSAPP" ? (
                     <WhatsAppIcon className="w-8 h-8 shrink-0 mt-0.5" />
                   ) : (
@@ -600,11 +602,11 @@ export default function LoginPage() {
                       <Phone className="w-4 h-4" />
                     </div>
                   )}
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs font-bold text-[#1E293B]">
                       {activeChannel === "WHATSAPP" ? "WhatsApp OTP Dispatched" : "SMS OTP Dispatched"}
                     </div>
-                    <p className="text-[11px] text-[#64748B] mt-0.5">
+                    <p className="text-[11px] text-[#64748B] mt-0.5 break-words">
                       Sent via {activeChannel === "WHATSAPP" ? "WhatsApp chat" : "SMS"} to <span className="font-semibold text-[#1E293B]">{mobileNumber}</span>.
                     </p>
                   </div>
@@ -622,12 +624,12 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2">
                   <label className="text-xs font-semibold text-[#1E293B]">
                     Enter 6-Digit Verification Code
                   </label>
                   <span className="text-[11px] text-[#64748B] flex items-center gap-1">
-                    <span className={`w-1.5 h-1.5 rounded-full ${activeChannel === "WHATSAPP" ? "bg-[#25D366]" : "bg-[#107A48]"} animate-pulse`}></span>
+                    <span className={`w-1.5 h-1.5 shrink-0 rounded-full ${activeChannel === "WHATSAPP" ? "bg-[#25D366]" : "bg-[#107A48]"} animate-pulse`}></span>
                     {activeChannel === "WHATSAPP" ? "WhatsApp message dispatched" : "SMS text dispatched"}
                   </span>
                 </div>
@@ -660,7 +662,7 @@ export default function LoginPage() {
                     </span>
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     disabled={resendTimer > 0}
@@ -779,7 +781,7 @@ export default function LoginPage() {
           {/* Step 4: Forgot 4-Digit PIN Recovery */}
           {step === "FORGOT_PIN" && (
             <form onSubmit={handleResetPinSubmit} className="relative z-10 mt-6 flex flex-col gap-4">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-[#1E293B]">Reset Forgotten 4-Digit PIN</span>
                 <button
                   type="button"
@@ -787,7 +789,7 @@ export default function LoginPage() {
                     setStep("PHONE");
                     setError(null);
                   }}
-                  className="font-semibold text-[#107A48] hover:underline"
+                  className="font-semibold text-[#107A48] hover:underline shrink-0"
                 >
                   ← Back to Sign In
                 </button>
@@ -807,12 +809,12 @@ export default function LoginPage() {
                 />
               </div>
               {!forgotOtpSent ? (
-                <div className="flex flex-col sm:flex-row gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     disabled={isLoading}
                     onClick={() => handleRequestOtp("SMS", "PIN_RESET")}
-                    className="flex-1 h-11 bg-[#107A48] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md hover:bg-[#0D623A] transition-all disabled:opacity-60"
+                    className="w-full h-11 bg-[#107A48] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md hover:bg-[#0D623A] transition-all disabled:opacity-60"
                   >
                     <span>Send SMS Verification Code</span>
                   </button>
@@ -820,9 +822,9 @@ export default function LoginPage() {
                     type="button"
                     disabled={isLoading}
                     onClick={() => handleRequestOtp("WHATSAPP", "PIN_RESET")}
-                    className="flex-1 h-11 bg-[#25D366] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md hover:bg-[#1EBE5D] transition-all disabled:opacity-60"
+                    className="w-full h-11 bg-[#25D366] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md hover:bg-[#1EBE5D] transition-all disabled:opacity-60"
                   >
-                    <span className="inline-flex items-center justify-center rounded-full bg-white/95 p-0.5">
+                    <span className="inline-flex items-center justify-center rounded-full bg-white/95 p-0.5 shrink-0">
                       <WhatsAppIcon className="w-3.5 h-3.5" />
                     </span>
                     <span>WhatsApp</span>
@@ -846,9 +848,9 @@ export default function LoginPage() {
                       className="font-mono text-center tracking-widest text-base font-bold"
                       required
                     />
-                    <div className="flex items-center justify-between text-[11px] mt-1 text-[#64748B]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mt-1 text-[#64748B]">
                       <span>{resendTimer > 0 ? `Resend in 00:${resendTimer < 10 ? `0${resendTimer}` : resendTimer}s` : "Resend OTP:"}</span>
-                      <div className="flex gap-3">
+                      <div className="flex flex-wrap gap-3">
                         <button type="button" disabled={resendTimer > 0} onClick={() => handleRequestOtp("SMS", "PIN_RESET")} className="font-semibold text-[#107A48] disabled:opacity-40">Resend SMS</button>
                         <button type="button" disabled={resendTimer > 0} onClick={() => handleRequestOtp("WHATSAPP", "PIN_RESET")} className="font-semibold text-[#128C7E] inline-flex items-center gap-1 disabled:opacity-40">
                           <WhatsAppIcon className="w-3 h-3" />
@@ -929,10 +931,10 @@ export default function LoginPage() {
       </main>
 
       {/* Footer */}
-      <footer className="w-full bg-white border-t border-slate-100 py-3 px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#64748B] gap-2">
-        <div className="flex items-center gap-3">
+      <footer className="w-full bg-white border-t border-slate-100 py-3 px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#64748B] gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-emerald-50 text-[#107A48] font-semibold">
-            <span className="w-2 h-2 rounded-full bg-[#107A48]"></span>
+            <span className="w-2 h-2 shrink-0 rounded-full bg-[#107A48]"></span>
             <span>Society Management Console</span>
           </div>
           <span className="hidden md:inline">Maharashtra Co-operative Societies Act 1960 Aligned</span>

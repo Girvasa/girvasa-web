@@ -512,7 +512,7 @@ export default function ResidentsPage() {
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-[#006a61] font-bold">Occupancy Ledger &amp; Census</span>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Residents &amp; Occupancy Directory
             </h1>
@@ -555,7 +555,7 @@ export default function ResidentsPage() {
 
       {/* Tabs Switcher & Quick Notification Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveTab("directory")}
@@ -598,7 +598,7 @@ export default function ResidentsPage() {
         </div>
 
         {activeTab === "directory" && joinRequests.length > 0 && (
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+          <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
             <span className="font-semibold">{joinRequests.length} resident registration request(s) waiting for approval</span>
             <button
@@ -1440,7 +1440,7 @@ export default function ResidentsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                 Mobile Number
@@ -1471,7 +1471,7 @@ export default function ResidentsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                 Flat / Unit Number
@@ -1503,7 +1503,7 @@ export default function ResidentsPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200">
             <button
               type="button"
               disabled={isOnboarding}
@@ -1593,7 +1593,7 @@ export default function ResidentsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl border border-slate-100 bg-white shadow-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl border border-slate-100 bg-white shadow-xs">
               <div>
                 <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block">Primary Contact</span>
                 <span className="font-mono font-bold text-slate-900 text-xs mt-0.5 block">{selectedResident.phone || "—"}</span>

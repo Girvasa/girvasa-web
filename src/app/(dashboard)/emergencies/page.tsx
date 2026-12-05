@@ -321,7 +321,7 @@ export default function EmergenciesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold text-slate-900">Emergency SOS & Muster Console</h1>
             {activeAlert ? (
               <Badge variant="danger">ACTIVE INCIDENT</Badge>
@@ -521,7 +521,7 @@ export default function EmergenciesPage() {
                       value={checkInLocation}
                       onChange={(e) => setCheckInLocation(e.target.value)}
                       placeholder="Your location (e.g. Society Office, Gate 1)"
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 w-64 focus:outline-none focus:ring-2 focus:ring-[#107A48]"
+                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-[#107A48]"
                     />
                   </div>
                 </div>
@@ -586,7 +586,7 @@ export default function EmergenciesPage() {
                 Prioritizes residents reporting TRAPPED or NEEDS ASSISTANCE so security teams know exact flats/locations.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setRescueFilter("ALL")}

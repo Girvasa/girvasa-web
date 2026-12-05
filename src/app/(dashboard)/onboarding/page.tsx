@@ -295,7 +295,7 @@ export default function OnboardingWizardPage() {
       </div>
 
       {/* Stepper Tabs */}
-      <div className="grid grid-cols-4 gap-2 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-8">
         {[
           { step: 1, label: "Identity", icon: Building2 },
           { step: 2, label: "Towers", icon: Building },
@@ -509,11 +509,11 @@ export default function OnboardingWizardPage() {
                 <Sparkles className="w-4 h-4 text-[#006a61]" />
                 <h3 className="text-xs font-bold text-[#070235] uppercase tracking-wider">Building Inventory Builder</h3>
               </div>
-              <div className="flex rounded-lg bg-white p-1 border border-slate-200">
+              <div className="flex flex-wrap sm:flex-nowrap rounded-lg bg-white p-1 border border-slate-200 gap-1">
                 <button
                   type="button"
                   onClick={() => setGenerationTab("matrix")}
-                  className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 text-xs font-bold rounded-md transition-all text-center ${
                     generationTab === "matrix" ? "bg-[#070235] text-white" : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -522,7 +522,7 @@ export default function OnboardingWizardPage() {
                 <button
                   type="button"
                   onClick={() => setGenerationTab("uniform")}
-                  className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 text-xs font-bold rounded-md transition-all text-center ${
                     generationTab === "uniform" ? "bg-[#070235] text-white" : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -629,7 +629,7 @@ export default function OnboardingWizardPage() {
 
                 {/* Calculation Summary */}
                 <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <span>
                       Total Flats:{" "}
                       <strong className="text-slate-900">
@@ -740,7 +740,7 @@ export default function OnboardingWizardPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 max-w-lg mx-auto text-xs py-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto text-xs py-3">
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
               <span className="text-slate-400 block text-[11px]">Towers</span>
               <span className="font-bold text-[#070235] text-sm">{buildings.length}</span>

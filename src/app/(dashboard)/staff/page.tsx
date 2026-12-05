@@ -349,7 +349,7 @@ export default function StaffPage() {
                 : "Monthly Timesheets & Payroll"}
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h1 className="text-2xl font-bold tracking-tight text-[#070235]">
               {activeTab === "directory"
                 ? "Staff & Daily Help Directory"
@@ -632,7 +632,7 @@ export default function StaffPage() {
                 </h3>
                 {selectedStaff ? (
                   <div className="space-y-3 text-xs">
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                       <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center font-bold text-[#070235] text-sm border border-slate-200">
                         {selectedStaff.fullName
                           ? selectedStaff.fullName
@@ -986,7 +986,7 @@ export default function StaffPage() {
         <div className="space-y-6">
           {/* Header & Month Filter */}
           <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-[#070235]">
                 <Clock className="w-5 h-5" />
               </div>
@@ -998,7 +998,7 @@ export default function StaffPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <span className="text-xs text-slate-500 font-semibold">Billing Cycle:</span>
               <select
                 value={payrollMonth}
@@ -1089,7 +1089,7 @@ export default function StaffPage() {
 
                 {/* Detailed Timesheet Table */}
                 <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-                  <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                  <div className="px-4 sm:px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <FileText className="w-4 h-4 text-[#070235]" />
                       <h4 className="font-bold text-[#070235] text-sm">Security Guard Attendance &amp; Wage Allocation</h4>

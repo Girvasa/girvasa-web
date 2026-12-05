@@ -234,28 +234,28 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between selection:bg-[#86f2e4] selection:text-[#00201d]">
       {/* Top Navigation */}
-      <header className="w-full bg-white border-b border-slate-200 py-3.5 px-6 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <GirvasaLogo size={38} variant="plated" />
-          <div>
-            <h1 className="text-sm font-bold text-[#070235] tracking-tight">Girvasa Society OS</h1>
-            <p className="text-[11px] text-slate-500 font-medium">B2B SaaS Property Management Platform</p>
+      <header className="w-full bg-white border-b border-slate-200 py-3 px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <GirvasaLogo size={38} variant="plated" className="shrink-0" />
+          <div className="min-w-0">
+            <h1 className="text-sm font-bold text-[#070235] tracking-tight truncate">Girvasa Society OS</h1>
+            <p className="hidden sm:block text-[11px] text-slate-500 font-medium">B2B SaaS Property Management Platform</p>
           </div>
         </div>
         <Link
           href="/login"
-          className="text-xs font-semibold text-[#006a61] hover:underline flex items-center gap-1.5"
+          className="text-xs font-semibold text-[#006a61] hover:underline flex items-center gap-1.5 shrink-0 whitespace-nowrap"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
           <span>Already registered? Sign In</span>
         </Link>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
+      <main className="flex-1 py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#86f2e4]/30 text-[#006f66] text-xs font-semibold mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-[#86f2e4]/30 text-[#006f66] text-xs font-semibold mb-3">
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>14-Day Full-Access Free Trial — Zero Upfront Payment</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#070235] tracking-tight">
@@ -275,9 +275,9 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* 1. Plan Selection */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
             <h3 className="text-sm font-bold text-[#070235] uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#070235] text-white text-xs flex items-center justify-center">1</span>
+              <span className="w-6 h-6 shrink-0 rounded-full bg-[#070235] text-white text-xs flex items-center justify-center">1</span>
               <span>Select Subscription Tier</span>
             </h3>
 
@@ -319,9 +319,9 @@ export default function RegisterPage() {
           </div>
 
           {/* 2. Society & Admin Information */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
             <h3 className="text-sm font-bold text-[#070235] uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#070235] text-white text-xs flex items-center justify-center">2</span>
+              <span className="w-6 h-6 shrink-0 rounded-full bg-[#070235] text-white text-xs flex items-center justify-center">2</span>
               <span>Society & Administrator Details</span>
             </h3>
 
@@ -453,7 +453,7 @@ export default function RegisterPage() {
                   Admin Mobile Number *
                 </label>
                 <div className="flex gap-2">
-                  <div className="relative flex-1">
+                  <div className="relative flex-1 min-w-0">
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                     <input
                       type="tel"
@@ -470,7 +470,7 @@ export default function RegisterPage() {
                     type="button"
                     onClick={handleSendOtp}
                     disabled={isSendingOtp || otpCountdown > 0 || formData.adminMobile.replace(/\D/g, "").length < 10}
-                    className="h-10 px-3.5 rounded-lg bg-[#070235] text-white text-xs font-semibold hover:bg-[#1e1b4b] disabled:opacity-50 whitespace-nowrap transition-colors"
+                    className="h-10 px-3 sm:px-3.5 shrink-0 rounded-lg bg-[#070235] text-white text-xs font-semibold hover:bg-[#1e1b4b] disabled:opacity-50 whitespace-nowrap transition-colors"
                   >
                     {isSendingOtp
                       ? "Sending..."
@@ -528,19 +528,19 @@ export default function RegisterPage() {
           </div>
 
           {/* Submit Action */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
             <div className="flex items-center gap-2 text-xs text-slate-600">
-              <Shield className="w-4 h-4 text-[#006a61]" />
+              <Shield className="w-4 h-4 text-[#006a61] shrink-0" />
               <span>Full features enabled during 14-day trial. Upgrade anytime.</span>
             </div>
 
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full sm:w-auto px-6 h-11 bg-[#070235] hover:bg-[#1e1b4b] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-md disabled:opacity-60"
+              className="w-full sm:w-auto px-5 sm:px-6 min-h-[44px] py-2.5 bg-[#070235] hover:bg-[#1e1b4b] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 text-center transition-all shadow-md disabled:opacity-60"
             >
               <span>{isLoading ? "Provisioning Society..." : "Create Society & Start Setup Wizard"}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
           </div>
 

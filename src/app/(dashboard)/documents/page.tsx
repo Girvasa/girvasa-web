@@ -231,7 +231,7 @@ export default function DocumentsPage() {
   });
 
   return (
-    <div className="flex flex-col w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 font-sans antialiased text-[#131b2e]">
+    <div className="flex flex-col w-full max-w-[1600px] mx-auto py-2 space-y-8 font-sans antialiased text-[#131b2e]">
       {/* Header Section */}
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6">
         <div className="flex flex-col gap-1.5">
@@ -554,7 +554,7 @@ export default function DocumentsPage() {
             </div>
 
             {/* Pagination / Meta Footer */}
-            <div className="bg-slate-50 px-4 py-3 flex items-center justify-between text-xs text-[#47464f] border-t border-slate-100">
+            <div className="bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#47464f] border-t border-slate-100">
               <span>
                 Showing {filteredDocs.length} of {documents.length} statutory records in vault
               </span>

@@ -109,33 +109,33 @@ export const DashboardShell: React.FC<{ children: React.ReactNode }> = ({ childr
     <div className="flex flex-col h-screen w-full bg-slate-50 overflow-hidden">
       {/* Ghost Support Mode Persistent Impersonation Banner */}
       {impersonation && (
-        <div className="bg-amber-500 text-slate-950 px-4 py-2 text-xs font-bold flex items-center justify-between shadow-md z-50 animate-in fade-in slide-in-from-top duration-200">
-          <div className="flex items-center gap-2">
-            <Eye className="w-4 h-4 animate-pulse text-slate-950" />
-            <span>
+        <div className="bg-amber-500 text-slate-950 px-4 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2 shadow-md z-50 animate-in fade-in slide-in-from-top duration-200">
+          <div className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+            <Eye className="w-4 h-4 shrink-0 animate-pulse text-slate-950 mt-0.5 sm:mt-0" />
+            <span className="min-w-0 break-words">
               GHOST SUPPORT MODE: You are currently impersonating <span className="underline">{impersonation.targetUserName}</span> ({impersonation.targetRole}) in {impersonation.targetSocietyName}. All mutations are tagged with Super Admin audit trace.
             </span>
           </div>
           <button
             onClick={handleExitImpersonation}
-            className="flex items-center gap-1.5 bg-slate-950 text-white px-3 py-1 rounded text-xs font-semibold hover:bg-slate-800 transition shadow-sm"
+            className="flex items-center gap-1.5 shrink-0 bg-slate-950 text-white px-3 py-1 rounded text-xs font-semibold hover:bg-slate-800 transition shadow-sm"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>Exit Impersonation</span>
           </button>
         </div>
       )}
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 min-w-0 overflow-hidden">
         <Sidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
           isSubscriptionLocked={isSubscriptionLocked}
         />
-        <div className="flex flex-1 flex-col overflow-hidden">
+        <div className="flex flex-1 min-w-0 flex-col overflow-hidden">
           <Header onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
           <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-            <div className="mx-auto max-w-7xl">
+            <div className="mx-auto max-w-7xl min-w-0">
               <EmergencyAlertBanner />
               <SubscriptionAlertBanner onSubscriptionChange={handleSubscriptionChange} />
               {!isSubscriptionLocked && children}

@@ -82,14 +82,14 @@ export default function PricingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background font-sans text-on-surface">
       <WebsiteHeader />
-      <main className="w-full pt-16 flex-1 flex flex-col justify-center items-center py-space-xl px-gutter-mobile md:px-gutter">
+      <main className="w-full pt-16 flex-1 flex flex-col justify-center items-center py-space-xl">
         <div className="flex flex-col w-full">
           
           {/* Value Proposition & Header Section */}
-          <section className="w-full bg-gradient-to-b from-surface to-surface-container-low px-gutter py-space-xl relative overflow-hidden">
+          <section className="w-full bg-gradient-to-b from-surface to-surface-container-low px-gutter-mobile md:px-gutter py-space-xl relative overflow-hidden">
             <div className="w-full max-w-[1200px] mx-auto flex flex-col items-center text-center py-space-lg">
-              <div className="inline-flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-secondary/10 text-secondary border border-secondary/20 font-label-sm text-label-sm font-semibold mb-space-sm">
-                <span className="material-symbols-outlined text-[14px]">verified</span>
+              <div className="inline-flex flex-wrap justify-center items-center gap-space-xs px-space-sm py-1 rounded-2xl sm:rounded-full bg-secondary/10 text-secondary border border-secondary/20 font-label-sm text-label-sm font-semibold mb-space-sm">
+                <span className="material-symbols-outlined text-[14px] shrink-0">verified</span>
                 <span>100% Bye-Law Compliant • DPDP Act 2023 Ready • Model Bye-Law 166 Aligned</span>
               </div>
               <h1 className="font-headline-xl text-headline-xl text-primary max-w-3xl tracking-tight mb-space-sm font-bold">
@@ -100,10 +100,10 @@ export default function PricingPage() {
               </p>
               
               {/* Active Billing Switcher */}
-              <div className="flex items-center gap-space-xs bg-surface-container-lowest p-1.5 rounded-full border border-outline-variant/40 shadow-sm">
+              <div className="flex flex-wrap sm:flex-nowrap justify-center items-center gap-1 sm:gap-space-xs bg-surface-container-lowest p-1.5 rounded-2xl sm:rounded-full border border-outline-variant/40 shadow-sm max-w-full">
                 <button 
                   onClick={() => setIsAnnual(false)}
-                  className={`px-space-lg py-2 rounded-full font-label-md text-label-md font-semibold transition-all ${
+                  className={`px-4 sm:px-space-lg py-2 rounded-xl sm:rounded-full font-label-md text-label-md font-semibold transition-all ${
                     !isAnnual ? "bg-primary text-on-primary shadow-sm" : "text-on-surface-variant hover:text-primary"
                   }`}
                   type="button"
@@ -112,13 +112,13 @@ export default function PricingPage() {
                 </button>
                 <button 
                   onClick={() => setIsAnnual(true)}
-                  className={`px-space-lg py-2 rounded-full font-label-md text-label-md font-semibold transition-all flex items-center gap-space-xs ${
+                  className={`px-4 sm:px-space-lg py-2 rounded-xl sm:rounded-full font-label-md text-label-md font-semibold transition-all flex items-center gap-space-xs ${
                     isAnnual ? "bg-primary text-on-primary shadow-sm" : "text-on-surface-variant hover:text-primary"
                   }`}
                   type="button"
                 >
                   <span>Annual Billing</span>
-                  <span className="px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-bold whitespace-nowrap">
                     Save 20%
                   </span>
                 </button>
@@ -127,14 +127,14 @@ export default function PricingPage() {
           </section>
 
           {/* Interactive 3-Tier Pricing Cards Grid */}
-          <section className="w-full bg-background px-gutter py-space-xl">
+          <section className="w-full bg-background px-gutter-mobile md:px-gutter py-space-xl">
             <div className="w-full max-w-[1200px] mx-auto">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-space-lg items-stretch">
                 
                 {/* Starter Tier */}
-                <div className="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-xl border border-outline-variant/30 hover:shadow-lg transition-all">
+                <div className="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-lg sm:p-space-xl border border-outline-variant/30 hover:shadow-lg transition-all">
                   <div>
-                    <div className="flex items-center justify-between mb-space-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-space-xs">
                       <span className="font-headline-sm text-headline-sm font-bold text-primary">Starter</span>
                       <span className="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant font-medium">
                         Up to 100 Flats / Co-op Societies
@@ -195,12 +195,12 @@ export default function PricingPage() {
                 </div>
 
                 {/* Growth Tier (Recommended) */}
-                <div className="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-xl border-2 border-primary shadow-md hover:shadow-xl transition-all relative">
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-bold uppercase tracking-wider shadow-sm">
+                <div className="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-lg sm:p-space-xl border-2 border-primary shadow-md hover:shadow-xl transition-all relative">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-bold uppercase tracking-wider shadow-sm whitespace-nowrap">
                     Most Popular for CHS
                   </div>
                   <div>
-                    <div className="flex items-center justify-between mb-space-xs mt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-space-xs mt-1">
                       <span className="font-headline-sm text-headline-sm font-bold text-primary">Growth</span>
                       <span className="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold">
                         101 to 300 Flats / Mid-Sized CHS
@@ -265,9 +265,9 @@ export default function PricingPage() {
                 </div>
 
                 {/* Enterprise Tier */}
-                <div className="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-xl border border-outline-variant/30 hover:shadow-lg transition-all">
+                <div className="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-lg sm:p-space-xl border border-outline-variant/30 hover:shadow-lg transition-all">
                   <div>
-                    <div className="flex items-center justify-between mb-space-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-space-xs">
                       <span className="font-headline-sm text-headline-sm font-bold text-primary">Enterprise</span>
                       <span className="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant font-medium">
                         300+ Flats / Multi-Wing Townships
@@ -342,13 +342,13 @@ export default function PricingPage() {
           </section>
 
           {/* Interactive Society Cost & Defaulter Recovery Calculator */}
-          <section className="w-full bg-surface-container-low px-gutter py-space-xl border-y border-outline-variant/30">
+          <section className="w-full bg-surface-container-low px-gutter-mobile md:px-gutter py-space-xl border-y border-outline-variant/30">
             <div className="w-full max-w-[1200px] mx-auto">
               <div className="bg-surface-container-lowest rounded-2xl p-space-lg md:p-space-xl shadow-md border border-outline-variant/30 flex flex-col gap-space-lg">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-sm border-b border-outline-variant/20 pb-space-md">
                   <div className="flex flex-col gap-1">
                     <div className="inline-flex items-center gap-space-xs text-secondary font-label-sm text-label-sm font-bold uppercase tracking-wider">
-                      <Calculator className="w-4 h-4" />
+                      <Calculator className="w-4 h-4 shrink-0" />
                       <span>Interactive Society ROI &amp; Defaulter Recovery Calculator</span>
                     </div>
                     <h2 className="font-headline-lg text-headline-lg font-bold text-primary">
@@ -363,7 +363,7 @@ export default function PricingPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
                   {/* Slider Control */}
                   <div className="lg:col-span-7 flex flex-col gap-space-md">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <label htmlFor="flats-slider" className="font-label-lg text-label-lg font-bold text-primary">
                         Total Flats / Units in Society:
                       </label>
@@ -383,7 +383,7 @@ export default function PricingPage() {
                       className="w-full h-3 bg-surface-container rounded-lg appearance-none cursor-pointer accent-secondary"
                     />
 
-                    <div className="flex justify-between text-body-sm text-on-surface-variant font-medium">
+                    <div className="grid grid-cols-2 sm:flex sm:justify-between gap-1.5 text-body-sm text-on-surface-variant font-medium">
                       <span>20 Flats (Small CHS)</span>
                       <span>150 Flats (Mid-Size)</span>
                       <span>400 Flats (Large Wing)</span>
@@ -441,7 +441,7 @@ export default function PricingPage() {
           </section>
 
           {/* Detailed Feature Comparison Matrix & Diagram */}
-          <section className="w-full bg-background px-gutter py-space-xl border-b border-outline-variant/30">
+          <section className="w-full bg-background px-gutter-mobile md:px-gutter py-space-xl border-b border-outline-variant/30">
             <div className="w-full max-w-[1200px] mx-auto">
               <div className="text-center max-w-2xl mx-auto mb-space-lg">
                 <div className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20 font-label-sm text-label-sm font-semibold mb-2">
@@ -627,7 +627,7 @@ export default function PricingPage() {
           </section>
 
           {/* Frequently Asked Questions (Interactive Accordion) */}
-          <section className="w-full bg-background px-gutter py-space-xl">
+          <section className="w-full bg-background px-gutter-mobile md:px-gutter py-space-xl">
             <div className="w-full max-w-[850px] mx-auto">
               <div className="text-center mb-space-xl">
                 <h2 className="font-headline-lg text-headline-lg text-primary mb-space-xs font-bold">
@@ -664,7 +664,7 @@ export default function PricingPage() {
           </section>
 
           {/* High-Conversion Executive CTA Banner */}
-          <section className="w-full bg-primary text-on-primary px-gutter py-space-xl relative overflow-hidden">
+          <section className="w-full bg-primary text-on-primary px-gutter-mobile md:px-gutter py-space-xl relative overflow-hidden">
             <div className="w-full max-w-[800px] mx-auto text-center flex flex-col items-center py-space-lg">
               <h2 className="font-headline-lg text-headline-lg text-on-primary mb-space-sm font-bold">
                 Ready to streamline your society management?

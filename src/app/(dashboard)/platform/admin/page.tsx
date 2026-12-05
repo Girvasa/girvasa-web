@@ -656,12 +656,12 @@ export default function SuperAdminConsolePage() {
       {/* Header Banner */}
       <div className="rounded-xl border border-rose-200 bg-gradient-to-r from-rose-50 via-amber-50 to-emerald-50 p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-600 text-white shadow">
+          <div className="flex items-start gap-3 sm:gap-4 min-w-0">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow">
               <ShieldAlert className="h-6 w-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold text-slate-900">Platform Super Admin Control Center</h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
                   <Lock className="w-3 h-3" /> God Mode / Privileged
@@ -674,7 +674,7 @@ export default function SuperAdminConsolePage() {
           </div>
 
           {/* Quick Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               onClick={() => setBroadcastModalOpen(true)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 shadow-sm transition"
@@ -741,7 +741,7 @@ export default function SuperAdminConsolePage() {
       {activeTab === "SETTINGS_FEATURES" && (
         <div className="space-y-6">
           <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <Smartphone className="w-4 h-4 text-rose-600" />
@@ -792,7 +792,7 @@ export default function SuperAdminConsolePage() {
 
           {/* Global Feature Flags */}
           <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-indigo-600" />
@@ -909,10 +909,11 @@ export default function SuperAdminConsolePage() {
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
-                <tr>
-                  <th className="px-4 py-3">Society Legal Name</th>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+                  <tr>
+                    <th className="px-4 py-3">Society Legal Name</th>
                   <th className="px-3 py-3">Code & Location</th>
                   <th className="px-3 py-3">Units & Plan</th>
                   <th className="px-3 py-3">Current Primary Admin</th>
@@ -980,7 +981,7 @@ export default function SuperAdminConsolePage() {
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right space-x-2">
+                    <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                       <button
                         onClick={() => handleOpenEditSociety(soc)}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px] font-semibold transition"
@@ -1027,7 +1028,8 @@ export default function SuperAdminConsolePage() {
                   </tr>
                 )))}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1064,10 +1066,11 @@ export default function SuperAdminConsolePage() {
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
-                <tr>
-                  <th className="px-4 py-3">User Full Name</th>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+                  <tr>
+                    <th className="px-4 py-3">User Full Name</th>
                   <th className="px-3 py-3">Contact (Phone & Email)</th>
                   <th className="px-3 py-3">Society & Unit</th>
                   <th className="px-3 py-3">Role</th>
@@ -1103,7 +1106,7 @@ export default function SuperAdminConsolePage() {
                         {user.kycStatus}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right space-x-1.5">
+                    <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                       {/* Ghost Mode Impersonate */}
                       <button
                         onClick={() => handleImpersonateUser(user)}
@@ -1137,7 +1140,8 @@ export default function SuperAdminConsolePage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1145,26 +1149,27 @@ export default function SuperAdminConsolePage() {
       {/* TAB CONTENT: 4. Maker-Checker Dual-Control Approvals */}
       {activeTab === "MAKER_CHECKER" && (
         <div className="space-y-4">
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <h4 className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                <CheckSquare className="w-4 h-4 text-amber-700" />
+                <CheckSquare className="w-4 h-4 text-amber-700 shrink-0" />
                 Dual-Control ("Four-Eyes") Privilege Approval Queue
               </h4>
               <p className="text-xs text-amber-800">
                 To prevent single-operator fraud, high-risk changes (Payment Gateway switches, Bank Account overrides, and Pricing alterations) must be verified and approved by a second administrator.
               </p>
             </div>
-            <span className="text-xs font-bold px-2.5 py-1 rounded bg-amber-200 text-amber-900">
+            <span className="text-xs font-bold px-2.5 py-1 rounded bg-amber-200 text-amber-900 shrink-0 self-start sm:self-center">
               {pendingApprovalsCount} Pending Decision{pendingApprovalsCount !== 1 ? "s" : ""}
             </span>
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
-                <tr>
-                  <th className="px-4 py-3">Proposed Action Title</th>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+                  <tr>
+                    <th className="px-4 py-3">Proposed Action Title</th>
                   <th className="px-3 py-3">Operation Category</th>
                   <th className="px-3 py-3">Proposed By & Timestamp</th>
                   <th className="px-3 py-3">Status</th>
@@ -1203,7 +1208,7 @@ export default function SuperAdminConsolePage() {
                         <div className="text-[10px] text-slate-400 mt-0.5">by {appr.reviewedByAdminName}</div>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right space-x-2">
+                    <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                       {appr.status === "PENDING" ? (
                         <>
                           <button
@@ -1228,7 +1233,8 @@ export default function SuperAdminConsolePage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1236,17 +1242,17 @@ export default function SuperAdminConsolePage() {
       {/* TAB CONTENT: 5. Payment Dispute & Force Reconciliation */}
       {activeTab === "PAYMENT_RECONCILE" && (
         <div className="space-y-4">
-          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <h4 className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                <CreditCard className="w-4 h-4 text-indigo-600" />
+                <CreditCard className="w-4 h-4 text-indigo-600 shrink-0" />
                 Unreconciled Payment Disputes & Webhook Fallback Reconciliation
               </h4>
               <p className="text-xs text-indigo-800">
                 Fix gateway webhook delivery failures where resident funds were debited by the bank but not credited to the maintenance ledger.
               </p>
             </div>
-            <span className="text-xs font-bold px-2.5 py-1 rounded bg-indigo-200 text-indigo-900">
+            <span className="text-xs font-bold px-2.5 py-1 rounded bg-indigo-200 text-indigo-900 shrink-0 self-start sm:self-center">
               {unreconciledTxns.length} Unallocated Transaction{unreconciledTxns.length !== 1 ? "s" : ""}
             </span>
           </div>
@@ -1257,10 +1263,11 @@ export default function SuperAdminConsolePage() {
                 All payment transactions are perfectly reconciled with bank gateways and ledger accounts.
               </div>
             ) : (
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
-                  <tr>
-                    <th className="px-4 py-3">Transaction & PG Ref</th>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+                    <tr>
+                      <th className="px-4 py-3">Transaction & PG Ref</th>
                     <th className="px-3 py-3">Resident & Unit</th>
                     <th className="px-3 py-3">Society</th>
                     <th className="px-3 py-3">Debited Amount</th>
@@ -1304,7 +1311,8 @@ export default function SuperAdminConsolePage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+                </table>
+              </div>
             )}
           </div>
         </div>
@@ -1360,17 +1368,17 @@ export default function SuperAdminConsolePage() {
       {/* TAB CONTENT: 7. Deleted Users */}
       {activeTab === "DELETED_USERS" && (
         <div className="space-y-4">
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <h4 className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                <RotateCcw className="w-4 h-4 text-amber-700" />
+                <RotateCcw className="w-4 h-4 text-amber-700 shrink-0" />
                 Soft-Deleted Users Repository with Instant Undo Functionality
               </h4>
               <p className="text-xs text-amber-800">
                 Society OS preserves soft-deleted user records to ensure financial audit integrity. Super Admins can restore any mistakenly removed member with a single click.
               </p>
             </div>
-            <span className="text-xs font-bold px-2.5 py-1 rounded bg-amber-200 text-amber-900">
+            <span className="text-xs font-bold px-2.5 py-1 rounded bg-amber-200 text-amber-900 shrink-0 self-start sm:self-center">
               {deletedUsers.length} Archived Record{deletedUsers.length !== 1 ? "s" : ""}
             </span>
           </div>
@@ -1381,10 +1389,11 @@ export default function SuperAdminConsolePage() {
                 No soft-deleted users in the archive. All member records are active.
               </div>
             ) : (
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
-                  <tr>
-                    <th className="px-4 py-3">Removed User</th>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+                    <tr>
+                      <th className="px-4 py-3">Removed User</th>
                     <th className="px-3 py-3">Mobile & Email</th>
                     <th className="px-3 py-3">Society & Role</th>
                     <th className="px-3 py-3">Deleted Date & By</th>
@@ -1428,7 +1437,8 @@ export default function SuperAdminConsolePage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+                </table>
+              </div>
             )}
           </div>
         </div>
@@ -1492,10 +1502,10 @@ export default function SuperAdminConsolePage() {
             </div>
           </div>
 
-          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-5 flex items-center justify-between">
+          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <h4 className="text-xs font-bold text-indigo-950 flex items-center gap-2">
-                <Bell className="w-4 h-4 text-indigo-600" />
+                <Bell className="w-4 h-4 text-indigo-600 shrink-0" />
                 Emergency Platform Broadcast Notification
               </h4>
               <p className="text-xs text-indigo-800">
@@ -1504,7 +1514,7 @@ export default function SuperAdminConsolePage() {
             </div>
             <button
               onClick={() => setBroadcastModalOpen(true)}
-              className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition"
+              className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition shrink-0 self-start sm:self-center"
             >
               Compose Broadcast
             </button>
@@ -1595,11 +1605,11 @@ export default function SuperAdminConsolePage() {
 
       {/* TAB CONTENT: 10. Server Downtime Scheduling */}
       {activeTab === "SERVER_MAINTENANCE" && (
-        <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-6">
-          <div className="flex items-start justify-between">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-6 shadow-sm space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Server className="w-4 h-4 text-rose-600" />
+                <Server className="w-4 h-4 text-rose-600 shrink-0" />
                 Server Downtime & Scheduled Maintenance Window
               </h3>
               <p className="text-xs text-slate-500 mt-1">
@@ -1607,7 +1617,7 @@ export default function SuperAdminConsolePage() {
               </p>
             </div>
             <span
-              className={`px-3 py-1 rounded-full text-xs font-bold ${
+              className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 self-start ${
                 maintenanceForm.isMaintenanceMode
                   ? "bg-rose-100 text-rose-800 border border-rose-300 animate-pulse"
                   : "bg-emerald-100 text-emerald-800 border border-emerald-300"
@@ -1618,7 +1628,7 @@ export default function SuperAdminConsolePage() {
           </div>
 
           <form onSubmit={handleSaveMaintenance} className="space-y-4 max-w-2xl text-xs">
-            <div className="flex items-center justify-between p-4 rounded-lg bg-slate-50 border border-slate-200">
+            <div className="flex items-center justify-between gap-3 p-4 rounded-lg bg-slate-50 border border-slate-200">
               <div>
                 <span className="font-bold text-slate-900 block">Activate Maintenance Mode Now</span>
                 <span className="text-slate-500 text-[11px]">
@@ -1713,18 +1723,18 @@ export default function SuperAdminConsolePage() {
       {/* TAB CONTENT: 11. Payments, Gateway & Bank Accounts */}
       {activeTab === "PAYMENTS_GATEWAY" && (
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-6 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-emerald-600" />
+                  <CreditCard className="w-4 h-4 text-emerald-600 shrink-0" />
                   Primary Zero-Fee Collection Settings (Direct UPI &amp; Bank)
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Girvasa Platform Master UPI VPA, settlement bank details, and UTR reconciliation rules (₹0 gateway fees).
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">
+              <span className="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0 self-start sm:self-center">
                 {paymentConfig?.activeProvider} ACTIVE
               </span>
             </div>
@@ -2156,9 +2166,9 @@ export default function SuperAdminConsolePage() {
 
           {/* Active Geofence Perimeter & Guard Bunking Audit (Platform Super Admin Telemetry) */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+            <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#006a61]" />
+                <MapPin className="w-4 h-4 text-[#006a61] shrink-0" />
                 <h4 className="font-bold text-slate-900 text-xs">
                   Active Geofence Perimeter Breaches &amp; Guard Telemetry (Super Admin View)
                 </h4>
@@ -2176,7 +2186,7 @@ export default function SuperAdminConsolePage() {
 
           {/* Cross-Tenant Security Agency Table */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+            <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-bold text-slate-900 text-xs">
                 Security Vendor Agency SLA Performance
               </h4>
@@ -2250,9 +2260,9 @@ export default function SuperAdminConsolePage() {
 
       {/* MODAL: Reassign Society Admin Seat */}
       {reassignModalOpen && selectedSocietyForReassign && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+          <div className="my-auto w-full max-w-lg rounded-xl bg-white p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <UserCheck className="w-4 h-4 text-indigo-600" />
                 Reassign Primary Society Admin for {selectedSocietyForReassign.name}
@@ -2327,20 +2337,20 @@ export default function SuperAdminConsolePage() {
 
       {/* MODAL: Force Reconcile Payment */}
       {reconcileModalOpen && selectedTxnForReconcile && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+          <div className="my-auto w-full max-w-lg rounded-xl bg-white p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <FileCheck className="w-4 h-4 text-emerald-600" />
+                <FileCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 Force Reconcile Payment & Credit Unit Maintenance Ledger
               </h3>
-              <button onClick={() => setReconcileModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setReconcileModalOpen(false)} className="text-slate-400 hover:text-slate-600 shrink-0">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleForceReconcileSubmit} className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200">
                 <div>
                   <span className="text-slate-500 block">Resident</span>
                   <span className="font-bold text-slate-900">{selectedTxnForReconcile.residentName}</span>
@@ -2410,16 +2420,16 @@ export default function SuperAdminConsolePage() {
 
       {/* MODAL: Edit / Correct User Profile */}
       {selectedUserForEdit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+          <div className="my-auto w-full max-w-lg rounded-xl bg-white p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-rose-600" />
+                <Edit3 className="w-4 h-4 text-rose-600 shrink-0" />
                 Super Admin Profile Correction & KYC Override
               </h3>
               <button
                 onClick={() => setSelectedUserForEdit(null)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-slate-400 hover:text-slate-600 shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2437,7 +2447,7 @@ export default function SuperAdminConsolePage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 block mb-1">Mobile Number</label>
                   <input
@@ -2518,14 +2528,14 @@ export default function SuperAdminConsolePage() {
 
       {/* MODAL: Broadcast Notification */}
       {broadcastModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+          <div className="my-auto w-full max-w-lg rounded-xl bg-white p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Send className="w-4 h-4 text-indigo-600" />
+                <Send className="w-4 h-4 text-indigo-600 shrink-0" />
                 Dispatch Platform Broadcast Notification
               </h3>
-              <button onClick={() => setBroadcastModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setBroadcastModalOpen(false)} className="text-slate-400 hover:text-slate-600 shrink-0">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -2555,7 +2565,7 @@ export default function SuperAdminConsolePage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 block mb-1">Target Audience</label>
                   <select
@@ -2611,16 +2621,16 @@ export default function SuperAdminConsolePage() {
 
       {/* MODAL: Edit Society Details */}
       {selectedSocietyForEdit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+          <div className="my-auto w-full max-w-lg rounded-xl bg-white p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-emerald-600" />
+                <Building2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 Modify Society: {selectedSocietyForEdit.name} ({selectedSocietyForEdit.code})
               </h3>
               <button
                 onClick={() => setSelectedSocietyForEdit(null)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-slate-400 hover:text-slate-600 shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2638,7 +2648,7 @@ export default function SuperAdminConsolePage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 block mb-1">Legal Registered Name</label>
                   <input
@@ -2670,7 +2680,7 @@ export default function SuperAdminConsolePage() {
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 block mb-1">City</label>
                   <input
