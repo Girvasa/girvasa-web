@@ -1272,6 +1272,40 @@ export function getDevMockResponse<T>(endpoint: string, options: any = {}): T | 
   if (cleanEndpoint === "/platform/admin/sms-gateway") {
     return DEV_SMS_GATEWAY as unknown as T;
   }
+  if (cleanEndpoint === "/platform/admin/whatsapp/status") {
+    return {
+      configured: true,
+      instance: "girvasa",
+      gatewayStatus: "QR_READY",
+      connectedPhone: null,
+      hasQr: true,
+      storageMode: "postgres",
+      lastError: null,
+    } as unknown as T;
+  }
+  if (cleanEndpoint === "/platform/admin/whatsapp/qr") {
+    return {
+      configured: true,
+      instance: "girvasa",
+      gatewayStatus: "QR_READY",
+      connectedPhone: null,
+      hasQr: true,
+      qrDataUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      storageMode: "postgres",
+      lastError: null,
+    } as unknown as T;
+  }
+  if (cleanEndpoint === "/platform/admin/whatsapp/reset" && method === "POST") {
+    return {
+      configured: true,
+      instance: "girvasa",
+      gatewayStatus: "QR_READY",
+      connectedPhone: null,
+      hasQr: true,
+      storageMode: "postgres",
+      lastError: null,
+    } as unknown as T;
+  }
   if (cleanEndpoint === "/platform/admin/broadcast-notification" && method === "POST") {
     return { success: true, deliveredCount: 488 } as unknown as T;
   }

@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { usePermission } from "@/lib/rbac/usePermission";
 import { AccessDenied } from "@/components/common/AccessDenied";
+import { WhatsAppGatewayPairingCard } from "@/components/platform/WhatsAppGatewayPairingCard";
 import { endpoints } from "@/lib/api/endpoints";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import {
@@ -1519,6 +1520,8 @@ export default function SuperAdminConsolePage() {
               Compose Broadcast
             </button>
           </div>
+
+          <WhatsAppGatewayPairingCard onToast={showToast} />
         </div>
       )}
 
