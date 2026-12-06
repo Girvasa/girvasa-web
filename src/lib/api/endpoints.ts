@@ -85,6 +85,8 @@ import {
   PendingApprovalItem,
   UnreconciledTransactionItem,
   BackgroundJobItem,
+  WhatsAppGatewayStatus,
+  WhatsAppGatewayQrResponse,
 } from "@/types/platformAdmin";
 
 
@@ -575,6 +577,12 @@ export const endpoints = {
       api.patch<FeatureFlagItem>(`/platform/admin/feature-flags/${key}`, { enabled }, { skipTenant: true }),
     getSmsConfig: () =>
       api.get<SmsGatewayConfig>("/platform/admin/sms-gateway", { skipTenant: true }),
+    getWhatsAppStatus: () =>
+      api.get<WhatsAppGatewayStatus>("/platform/admin/whatsapp/status", { skipTenant: true }),
+    getWhatsAppQr: () =>
+      api.get<WhatsAppGatewayQrResponse>("/platform/admin/whatsapp/qr", { skipTenant: true }),
+    resetWhatsAppSession: () =>
+      api.post<WhatsAppGatewayStatus>("/platform/admin/whatsapp/reset", {}, { skipTenant: true }),
     updateSmsConfig: (data: Partial<SmsGatewayConfig>) =>
       api.patch<SmsGatewayConfig>("/platform/admin/sms-gateway", data, { skipTenant: true }),
     broadcastNotification: (data: BroadcastNotificationRequest) =>
