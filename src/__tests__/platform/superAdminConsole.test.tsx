@@ -42,6 +42,34 @@ describe("Super Admin Console Page", () => {
     vi.spyOn(endpoints.platformAdmin, "getSubscriptionRates").mockResolvedValue(DEV_SUBSCRIPTION_RATES);
     vi.spyOn(endpoints.platformAdmin, "getApiKeys").mockResolvedValue(DEV_API_KEY_INTEGRATIONS);
     vi.spyOn(endpoints.platformAdmin, "getSubscriptionPaymentRequests").mockResolvedValue([]);
+    vi.spyOn(endpoints.platformAdmin, "getWhatsAppStatus").mockResolvedValue({
+      configured: true,
+      instance: "girvasa",
+      gatewayStatus: "QR_READY",
+      connectedPhone: null,
+      hasQr: true,
+      storageMode: "postgres",
+      lastError: null,
+    });
+    vi.spyOn(endpoints.platformAdmin, "getWhatsAppQr").mockResolvedValue({
+      configured: true,
+      instance: "girvasa",
+      gatewayStatus: "QR_READY",
+      connectedPhone: null,
+      hasQr: true,
+      qrDataUrl: "data:image/png;base64,MOCK_QR",
+      storageMode: "postgres",
+      lastError: null,
+    });
+    vi.spyOn(endpoints.platformAdmin, "resetWhatsAppSession").mockResolvedValue({
+      configured: true,
+      instance: "girvasa",
+      gatewayStatus: "QR_READY",
+      connectedPhone: null,
+      hasQr: true,
+      storageMode: "postgres",
+      lastError: null,
+    });
   });
 
   it("should deny access when user is not a Platform Super Admin", () => {
@@ -174,5 +202,34 @@ describe("Super Admin Console Page", () => {
     const jobsTab = await screen.findByRole("button", { name: /Cron Jobs/i });
     fireEvent.click(jobsTab);
     expect(await screen.findByText(/Automated Background Cron Jobs & Scheduling Engine/i)).toBeDefined();
+  });
+
+  it("should render WhatsApp Gateway QR pairing and session reset controls in SMS & Notifications tab", async () => {
+    vi.spyOn(usePermissionModule, "usePermission").mockReturnValue({
+      isPlatformSuperAdmin: true,
+      isPlatformAdmin: true,
+      isSocietyAdmin: true,
+      isAccountant: true,
+      isWebAuthorized: true,
+      permissions: ["*"],
+      roles: ["PLATFORM_SUPER_ADMIN"],
+      hasPermission: vi.fn().mockReturnValue(true),
+      hasRole: vi.fn().mockReturnValue(true),
+      canAccessModule: vi.fn().mockReturnValue(true),
+    });
+
+    render(<SuperAdminConsolePage />);
+
+    const smsTab = await screen.findByRole("button", { name: /SMS & Notifications/i });
+    fireEvent.click(smsTab);
+
+    expect(await screen.findByText(/WhatsApp OTP Gateway Pairing & QR Session/i)).toBeDefined();
+    expect(await screen.findByAltText(/WhatsApp Gateway Pairing QR Code/i)).toBeDefined();
+
+    const resetBtn = await screen.findByRole("button", { name: /Reset & Generate New QR/i });
+    fireEvent.click(resetBtn);
+    await waitFor(() => {
+      expect(endpoints.platformAdmin.resetWhatsAppSession).toHaveBeenCalledTimes(1);
+    });
   });
 });

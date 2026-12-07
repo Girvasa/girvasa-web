@@ -197,3 +197,25 @@ export interface BackgroundJobItem {
   recordsProcessed: number;
   failureReason?: string;
 }
+
+export type WhatsAppGatewayState =
+  | "NOT_CONFIGURED"
+  | "CONNECTING"
+  | "QR_READY"
+  | "CONNECTED"
+  | "DISCONNECTED"
+  | "UNREACHABLE";
+
+export interface WhatsAppGatewayStatus {
+  configured: boolean;
+  instance: string;
+  gatewayStatus: WhatsAppGatewayState;
+  connectedPhone?: string | null;
+  hasQr: boolean;
+  storageMode?: string | null;
+  lastError?: string | null;
+}
+
+export interface WhatsAppGatewayQrResponse extends WhatsAppGatewayStatus {
+  qrDataUrl?: string | null;
+}
