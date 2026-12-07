@@ -87,6 +87,43 @@ function DownloadPageContent() {
             </span>
           </div>
         </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Smartphone className="w-4 h-4 text-[#070235]" />
+            <h2 className="text-sm font-bold text-[#070235]">
+              iPhone / iOS Installation Guide (Safari &amp; Firebase App Distribution)
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+              <div className="font-bold text-[#070235]">1. Open in Safari</div>
+              <p className="text-slate-600">
+                Tap <strong>Install on iPhone (Safari)</strong> above to open your society&apos;s latest verified iOS build in Safari (zero App Store sign-in needed).
+              </p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+              <div className="font-bold text-[#070235]">2. Register iPhone (First Time)</div>
+              <p className="text-slate-600">
+                Sign in with your invited email and accept the Ad Hoc device profile if prompted so your society admin can include your iPhone UDID.
+              </p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+              <div className="font-bold text-[#070235]">3. Tap Download &amp; Launch</div>
+              <p className="text-slate-600">
+                Install <strong>{environment === "prod" ? "Girvasa" : "Girvasa Dev"}</strong> over-the-air directly to your Home Screen and verify with Mobile OTP.
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-500">
+            <ShieldCheck className="w-4 h-4 text-[#070235] shrink-0" />
+            <span>
+              Always points to the newest published Android &amp; iOS builds. Ad Hoc iOS builds require tester device registration (Apple limit: 100 devices/year).
+            </span>
+          </div>
+        </div>
       </main>
     </div>
   );

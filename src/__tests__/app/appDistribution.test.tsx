@@ -174,5 +174,37 @@ describe("Mobile App Distribution, QR Code & Post-Registration Sharing", () => {
     });
     expect(screen.getByText(/Your society \(Green Valley CHS\) is live!/i)).toBeInTheDocument();
   });
+
+  it("renders iOS Safari install CTA with live version/build alongside Android APK when iosInstallUrl is present", async () => {
+    vi.spyOn(endpoints.appDistribution, "getLatest").mockResolvedValue({
+      ...AVAILABLE_METADATA,
+      iosInstallUrl: "https://appdistribution.firebase.dev/i/girvasa-pilot",
+      iosDistributionType: "adhoc-firebase",
+      iosVersionName: "1.0.2",
+      iosBuildNumber: "58",
+      iosPublishedAt: "2026-12-07T18:00:00Z",
+    });
+
+    render(<AppShareDownloadCard societyName="Emerald Heights" environment="dev" />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("link", { name: /Install on iPhone \(Safari\) \(v1\.0\.2 #58\)/i })
+      ).toBeInTheDocument();
+    });
+
+    const iosLink = screen.getByRole("link", {
+      name: /Install on iPhone \(Safari\) \(v1\.0\.2 #58\)/i,
+    });
+    expect(iosLink).toHaveAttribute(
+      "href",
+      "https://appdistribution.firebase.dev/i/girvasa-pilot"
+    );
+    expect(iosLink).toHaveAttribute("target", "_blank");
+    expect(screen.getByText("Scan on Android or iPhone")).toBeInTheDocument();
+
+    const whatsappLink = screen.getByRole("link", { name: /Share on WhatsApp/i });
+    expect(whatsappLink.getAttribute("href")).toContain(encodeURIComponent("iPhone"));
+  });
 });
 
