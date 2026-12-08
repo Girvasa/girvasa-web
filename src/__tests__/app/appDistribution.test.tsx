@@ -111,6 +111,8 @@ describe("Mobile App Distribution, QR Code & Post-Registration Sharing", () => {
         expect.stringContaining("/download?env=dev&society=Emerald+Heights")
       );
     });
+
+    expect(screen.getByText("iOS Build QR Pending")).toBeInTheDocument();
   });
 
   it("renders clear unconfigured guidance when CDN distribution metadata is unavailable", async () => {
@@ -205,6 +207,18 @@ describe("Mobile App Distribution, QR Code & Post-Registration Sharing", () => {
 
     const whatsappLink = screen.getByRole("link", { name: /Share on WhatsApp/i });
     expect(whatsappLink.getAttribute("href")).toContain(encodeURIComponent("iPhone"));
+
+    expect(
+      screen.getByRole("img", { name: /QR code to install iOS build \(v1\.0\.2 #58\)/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText("iOS Build QR (Safari)")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Copy iOS Link/i }));
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+        "https://appdistribution.firebase.dev/i/girvasa-pilot"
+      );
+    });
   });
 });
 
