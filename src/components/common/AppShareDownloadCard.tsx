@@ -44,15 +44,15 @@ export function AppShareDownloadCard({
   const [isIosDevice, setIsIosDevice] = useState(false);
 
   useEffect(() => {
-      if (typeof window !== "undefined") {
-        if (window.location?.origin) {
-          setOrigin(window.location.origin);
-        }
-        if (typeof navigator !== "undefined" && /iPhone|iPad|iPod/i.test(navigator.userAgent || "")) {
-          setIsIosDevice(true);
-        }
+    if (typeof window !== "undefined") {
+      if (window.location?.origin) {
+        setOrigin(window.location.origin);
       }
-    }, []);
+      if (typeof navigator !== "undefined" && /iPhone|iPad|iPod/i.test(navigator.userAgent || "")) {
+        setIsIosDevice(true);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (initialMetadata) {
@@ -116,11 +116,21 @@ export function AppShareDownloadCard({
 
   const resolvedIosUrl = metadata?.iosInstallUrl || metadata?.appStoreUrl || null;
   const iosVersionBadge = metadata?.iosVersionName
-    ? `v${metadata.iosVersionName}${metadata.iosBuildNumber ? ` #${metadata.iosBuildNumber}` : ""}`
-    : null;
+      ? `v${metadata.iosVersionName}${metadata?.iosBuildNumber ? ` #${metadata.iosBuildNumber}` : ""}`
+      : null;
   const isAppStoreIos =
     metadata?.iosDistributionType === "appstore" ||
     (!!metadata?.appStoreUrl && !metadata?.iosInstallUrl);
+
+  const iosQr = useMemo(() => {
+    if (!resolvedIosUrl) return null;
+    try {
+      const matrix = generateQrMatrix(resolvedIosUrl);
+      return { size: matrix.length, path: buildQrSvgPath(matrix) };
+    } catch {
+      return null;
+    }
+  }, [resolvedIosUrl]);
 
   const whatsappUrl = useMemo(() => {
     const societyLabel = societyName?.trim() || "your housing society";
@@ -130,51 +140,51 @@ export function AppShareDownloadCard({
       : fileLabel;
     const text = `Welcome to ${societyLabel} on Girvasa! Download the mobile app (${platformHint}) here: ${shareUrl} and sign in using your registered mobile number & OTP.`;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
-}, [societyName, metadata?.fileName, resolvedIosUrl, shareUrl]);
+  }, [societyName, metadata?.fileName, resolvedIosUrl, shareUrl]);
 
-const fileName = metadata?.fileName || (environment === "prod" ? "Girvasa.apk" : "Girvasa_dev.apk");
+  const fileName = metadata?.fileName || (environment === "prod" ? "Girvasa.apk" : "Girvasa_dev.apk");
 
-return (
-  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-[#f2f3ff] via-white to-[#ecfdf5] p-5 text-left shadow-sm">
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-      <div className="space-y-3 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#070235] text-white text-[10px] font-bold uppercase tracking-wider">
-            <Smartphone className="w-3.5 h-3.5" />
-            <span>{resolvedIosUrl ? "Android & iOS Mobile App" : "Android Mobile App"}</span>
-          </span>
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-            <span>{fileName}</span>
-            <span>•</span>
-            <span>
-              v{metadata?.versionName || "1.0.0"}
-              {metadata?.buildNumber ? ` #${metadata.buildNumber}` : ""}
+  return (
+    <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-[#f2f3ff] via-white to-[#ecfdf5] p-5 text-left shadow-sm">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="space-y-3 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#070235] text-white text-[10px] font-bold uppercase tracking-wider">
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>{resolvedIosUrl ? "Android & iOS Mobile App" : "Android Mobile App"}</span>
             </span>
-            {metadata?.sizeBytes ? <span>• {formatApkSize(metadata.sizeBytes)}</span> : null}
-          </span>
-          {resolvedIosUrl && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 text-[10px] font-bold">
-              <span>{isAppStoreIos ? "iOS App Store" : "iOS Safari (Ad Hoc)"}</span>
-              {iosVersionBadge ? <span>• {iosVersionBadge}</span> : null}
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+              <span>{fileName}</span>
+              <span>•</span>
+              <span>
+                v{metadata?.versionName || "1.0.0"}
+                {metadata?.buildNumber ? ` #${metadata.buildNumber}` : ""}
+              </span>
+              {metadata?.sizeBytes ? <span>• {formatApkSize(metadata.sizeBytes)}</span> : null}
             </span>
-          )}
-        </div>
+            {resolvedIosUrl && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 text-[10px] font-bold">
+                <span>{isAppStoreIos ? "iOS App Store" : "iOS Safari (Ad Hoc)"}</span>
+                {iosVersionBadge ? <span>• {iosVersionBadge}</span> : null}
+              </span>
+            )}
+          </div>
 
-        <div>
-          <h3 className="text-base font-extrabold text-[#070235]">
-            Download &amp; Share {fileName}
-            {resolvedIosUrl ? " & iOS App" : ""}
-          </h3>
-          <p className="text-xs text-slate-600 mt-1 max-w-2xl">
-            {societyName
-            ? `Your society (${societyName}) is live! Download ${fileName}${resolvedIosUrl ? " or install on iPhone via Safari" : ""} and share this invite link or QR code with residents, committee members, and security guards.`
-            : `Download ${fileName}${resolvedIosUrl ? " for Android or install on iPhone via Safari" : " on Android phones"} and share the invite link or QR code with society members and security guards.`}
-          </p>
-        </div>
+          <div>
+            <h3 className="text-base font-extrabold text-[#070235]">
+              Download &amp; Share {fileName}
+              {resolvedIosUrl ? " & iOS App" : ""}
+            </h3>
+            <p className="text-xs text-slate-600 mt-1 max-w-2xl">
+              {societyName
+                ? `Your society (${societyName}) is live! Download ${fileName}${resolvedIosUrl ? " or install on iPhone via Safari" : ""} and share this invite link or QR code with residents, committee members, and security guards.`
+                : `Download ${fileName}${resolvedIosUrl ? " for Android or install on iPhone via Safari" : " on Android phones"} and share the invite link or QR code with society members and security guards.`}
+            </p>
+          </div>
 
-        {isLoading ? (
+          {isLoading ? (
             <div className="text-xs text-slate-500 py-1">Checking latest Android &amp; iOS release metadata...</div>
-            ) : (metadata?.available && metadata.downloadUrl) || resolvedIosUrl ? (
+          ) : (metadata?.available && metadata.downloadUrl) || resolvedIosUrl ? (
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2.5">
                 {metadata?.available && metadata.downloadUrl && (
@@ -196,8 +206,8 @@ return (
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`inline-flex items-center gap-2 px-4 h-10 rounded-xl text-xs font-bold shadow-sm transition-all ${isIosDevice
-                        ? "bg-[#070235] hover:bg-[#110a52] text-white ring-2 ring-[#006a61]"
-                        : "bg-[#070235] hover:bg-[#110a52] text-white"
+                      ? "bg-[#070235] hover:bg-[#110a52] text-white ring-2 ring-[#006a61]"
+                      : "bg-[#070235] hover:bg-[#110a52] text-white"
                       }`}
                   >
                     <Smartphone className="w-4 h-4" />
@@ -229,7 +239,7 @@ return (
                 </p>
               )}
             </div>
-            ) : (
+          ) : (
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
               <div className="font-bold">Direct APK CDN URL Not Configured Yet</div>
               <p className="text-[11px] text-amber-800">
@@ -239,101 +249,167 @@ return (
             </div>
           )}
 
-            {metadata?.sha256 && (
-              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#006a61]" />
-                <span className="font-semibold">SHA-256:</span>
-                <code className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[10px]">
-                  {metadata.sha256.slice(0, 16)}...{metadata.sha256.slice(-8)}
-                </code>
+          {metadata?.sha256 && (
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#006a61]" />
+              <span className="font-semibold">SHA-256:</span>
+              <code className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[10px]">
+                {metadata.sha256.slice(0, 16)}...{metadata.sha256.slice(-8)}
+              </code>
+              <button
+                type="button"
+                onClick={() => handleCopy("sha256", metadata.sha256 || "")}
+                className="text-[#006a61] hover:underline font-semibold inline-flex items-center gap-1"
+              >
+                {copiedField === "sha256" ? (
+                  <>
+                    <Check className="w-3 h-3" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3" />
+                    <span>Copy Checksum</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => handleCopy("shareLink", shareUrl)}
+              className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold shadow-sm transition-all"
+            >
+              {copiedField === "shareLink" ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Share Link Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Copy Share Link</span>
+                </>
+              )}
+            </button>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold shadow-sm transition-all"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Share on WhatsApp</span>
+            </a>
+
+            {showDownloadRouteLink && (
+              <Link
+                href={`/download?env=${environment}${societyName ? `&society=${encodeURIComponent(societyName)}` : ""}`}
+                className="inline-flex items-center gap-1 px-3 h-9 rounded-xl text-[#070235] hover:bg-slate-100 text-xs font-semibold transition-colors"
+              >
+                <span>Open Download Page</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            )}
+          </div>
+        </div>
+
+          {/* Scannable QR Codes for Android & iOS Sharing */}
+          <div className="flex flex-wrap items-stretch gap-3 shrink-0 self-start lg:self-center">
+            <div className="flex flex-col items-center justify-center bg-white border border-slate-200 rounded-2xl p-3.5">
+              <svg
+                role="img"
+                aria-label={`QR code to download ${fileName}`}
+                width={compact ? 104 : 124}
+                height={compact ? 104 : 124}
+                viewBox={`-2 -2 ${qrMatrix.length + 4} ${qrMatrix.length + 4}`}
+                shapeRendering="crispEdges"
+                className="bg-white rounded-lg"
+              >
+                <rect
+                  x={-2}
+                  y={-2}
+                  width={qrMatrix.length + 4}
+                  height={qrMatrix.length + 4}
+                  fill="#ffffff"
+                />
+                <path d={qrPath} fill="#070235" />
+              </svg>
+              <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-slate-600">
+                <QrCode className="w-3 h-3 text-[#006a61]" />
+                <span>{resolvedIosUrl ? "Scan on Android or iPhone" : "Scan to Download APK"}</span>
+              </span>
+            </div>
+
+            {iosQr && resolvedIosUrl ? (
+              <div className="flex flex-col items-center justify-center bg-white border border-indigo-200 rounded-2xl p-3.5">
+                <svg
+                  role="img"
+                  aria-label={`QR code to install iOS build${iosVersionBadge ? ` (${iosVersionBadge})` : ""}`}
+                  width={compact ? 104 : 124}
+                  height={compact ? 104 : 124}
+                  viewBox={`-2 -2 ${iosQr.size + 4} ${iosQr.size + 4}`}
+                  shapeRendering="crispEdges"
+                  className="bg-white rounded-lg"
+                >
+                  <rect
+                    x={-2}
+                    y={-2}
+                    width={iosQr.size + 4}
+                    height={iosQr.size + 4}
+                    fill="#ffffff"
+                  />
+                  <path d={iosQr.path} fill="#070235" />
+                </svg>
+                <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-[#070235]">
+                  <QrCode className="w-3 h-3 text-indigo-600" />
+                  <span>
+                    {isAppStoreIos ? "iOS App Store QR" : "iOS Build QR (Safari)"}
+                  </span>
+                </span>
                 <button
                   type="button"
-                  onClick={() => handleCopy("sha256", metadata.sha256 || "")}
-                  className="text-[#006a61] hover:underline font-semibold inline-flex items-center gap-1"
+                  onClick={() => handleCopy("iosLink", resolvedIosUrl)}
+                  className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 hover:underline"
                 >
-                  {copiedField === "sha256" ? (
+                  {copiedField === "iosLink" ? (
                     <>
-                      <Check className="w-3 h-3" />
-                      <span>Copied</span>
+                      <Check className="w-3 h-3 text-emerald-600" />
+                      <span>iOS Link Copied!</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3 h-3" />
-                      <span>Copy Checksum</span>
+                      <span>Copy iOS Link</span>
                     </>
                   )}
                 </button>
               </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => handleCopy("shareLink", shareUrl)}
-                className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold shadow-sm transition-all"
+            ) : (
+              <div
+                className="flex flex-col items-center justify-center bg-slate-50/80 border border-dashed border-slate-300 rounded-2xl p-3.5 text-center"
+                style={{ width: compact ? 132 : 152 }}
               >
-                {copiedField === "shareLink" ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Share Link Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Copy Share Link</span>
-                  </>
-                )}
-              </button>
-
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold shadow-sm transition-all"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Share on WhatsApp</span>
-              </a>
-
-              {showDownloadRouteLink && (
-                <Link
-                  href={`/download?env=${environment}${societyName ? `&society=${encodeURIComponent(societyName)}` : ""}`}
-                  className="inline-flex items-center gap-1 px-3 h-9 rounded-xl text-[#070235] hover:bg-slate-100 text-xs font-semibold transition-colors"
+                <div
+                  className="flex items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white/70"
+                  style={{ width: compact ? 88 : 104, height: compact ? 88 : 104 }}
                 >
-                  <span>Open Download Page</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </Link>
-              )}
-            </div>
+                  <QrCode className="w-8 h-8 text-slate-400" />
+                </div>
+                <span className="mt-2 text-[10px] font-bold text-slate-600">
+                  iOS Build QR Pending
+                </span>
+                <span className="mt-0.5 text-[9px] text-slate-500 leading-tight">
+                  Auto-activates when first iOS build is published
+                </span>
+              </div>
+            )}
           </div>
-
-        {/* Scannable QR Code for Instant Lobby / Phone Sharing */}
-        <div className="flex flex-col items-center justify-center bg-white border border-slate-200 rounded-2xl p-3.5 shrink-0 self-start lg:self-center">
-          <svg
-            role="img"
-            aria-label={`QR code to download ${fileName}`}
-            width={compact ? 108 : 132}
-            height={compact ? 108 : 132}
-            viewBox={`-2 -2 ${qrMatrix.length + 4} ${qrMatrix.length + 4}`}
-            shapeRendering="crispEdges"
-            className="bg-white rounded-lg"
-          >
-            <rect
-              x={-2}
-              y={-2}
-              width={qrMatrix.length + 4}
-              height={qrMatrix.length + 4}
-              fill="#ffffff"
-            />
-            <path d={qrPath} fill="#070235" />
-          </svg>
-          <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-slate-600">
-            <QrCode className="w-3 h-3 text-[#006a61]" />
-            <span>{resolvedIosUrl ? "Scan on Android or iPhone" : "Scan to Download APK"}</span>
-          </span>
         </div>
       </div>
-    </div>
-    );
+      );
 }
 
