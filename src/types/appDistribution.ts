@@ -15,6 +15,11 @@ export interface AppDistributionMetadata {
   armeabiV7aDownloadUrl?: string | null;
   playStoreUrl?: string | null;
   appStoreUrl?: string | null;
+  iosInstallUrl?: string | null;
+  iosDistributionType?: string | null;
+  iosVersionName?: string | null;
+  iosBuildNumber?: string | null;
+  iosPublishedAt?: string | null;
   statusMessage?: string | null;
 }
 

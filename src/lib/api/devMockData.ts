@@ -1108,7 +1108,12 @@ export function getDevMockResponse<T>(endpoint: string, options: any = {}): T | 
       armeabiV7aDownloadUrl: null,
       playStoreUrl: null,
       appStoreUrl: null,
-      statusMessage: "Connect to the live API with APP_DISTRIBUTION_PUBLIC_BASE_URL configured to download the signed APK.",
+      iosInstallUrl: null,
+      iosDistributionType: isProd ? "appstore" : "adhoc-firebase",
+      iosVersionName: null,
+      iosBuildNumber: null,
+      iosPublishedAt: null,
+      statusMessage: "Connect to the live API with APP_DISTRIBUTION_PUBLIC_BASE_URL configured to download the signed APK or iOS build.",
     };
     return mockDist as unknown as T;
   }
