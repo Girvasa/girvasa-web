@@ -112,7 +112,8 @@ describe("Mobile App Distribution, QR Code & Post-Registration Sharing", () => {
       );
     });
 
-    expect(screen.getByText("iOS Build QR Pending")).toBeInTheDocument();
+    expect(screen.queryByText(/iOS Build QR Pending/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/iPhone install link is not published yet/i)).not.toBeInTheDocument();
   });
 
   it("renders clear unconfigured guidance when CDN distribution metadata is unavailable", async () => {

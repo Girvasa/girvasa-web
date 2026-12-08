@@ -185,58 +185,50 @@ export function AppShareDownloadCard({
           {isLoading ? (
             <div className="text-xs text-slate-500 py-1">Checking latest Android &amp; iOS release metadata...</div>
           ) : (metadata?.available && metadata.downloadUrl) || resolvedIosUrl ? (
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                {metadata?.available && metadata.downloadUrl && (
-                  <a
-                    href={metadata.downloadUrl}
-                    download={fileName}
-                    className="inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-[#006a61] hover:bg-[#00554e] text-white text-xs font-bold shadow-sm transition-all"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>
-                      Download {fileName} ({formatApkSize(metadata.sizeBytes)})
-                    </span>
-                  </a>
-                )}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {metadata?.available && metadata.downloadUrl && (
+                <a
+                  href={metadata.downloadUrl}
+                  download={fileName}
+                  className="inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-[#006a61] hover:bg-[#00554e] text-white text-xs font-bold shadow-sm transition-all"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>
+                    Download {fileName} ({formatApkSize(metadata.sizeBytes)})
+                  </span>
+                </a>
+              )}
 
-                {resolvedIosUrl && (
-                  <a
-                    href={resolvedIosUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`inline-flex items-center gap-2 px-4 h-10 rounded-xl text-xs font-bold shadow-sm transition-all ${isIosDevice
-                      ? "bg-[#070235] hover:bg-[#110a52] text-white ring-2 ring-[#006a61]"
-                      : "bg-[#070235] hover:bg-[#110a52] text-white"
-                      }`}
-                  >
-                    <Smartphone className="w-4 h-4" />
-                    <span>
-                      {isAppStoreIos ? "Download on App Store" : "Install on iPhone (Safari)"}
-                      {iosVersionBadge ? ` (${iosVersionBadge})` : ""}
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-                  </a>
-                )}
+              {resolvedIosUrl && (
+                <a
+                  href={resolvedIosUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-2 px-4 h-10 rounded-xl text-xs font-bold shadow-sm transition-all ${isIosDevice
+                    ? "bg-[#070235] hover:bg-[#110a52] text-white ring-2 ring-[#006a61]"
+                    : "bg-[#070235] hover:bg-[#110a52] text-white"
+                    }`}
+                >
+                  <Smartphone className="w-4 h-4" />
+                  <span>
+                    {isAppStoreIos ? "Download on App Store" : "Install on iPhone (Safari)"}
+                    {iosVersionBadge ? ` (${iosVersionBadge})` : ""}
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                </a>
+              )}
 
-                {metadata?.armeabiV7aDownloadUrl && (
-                  <a
-                    href={metadata.armeabiV7aDownloadUrl}
-                    download={metadata.armeabiV7aFileName || "Girvasa_dev_armeabi-v7a.apk"}
-                    className="inline-flex items-center gap-1.5 px-3 h-10 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all"
-                  >
-                    <Download className="w-3.5 h-3.5 text-slate-500" />
-                    <span>
-                      32-bit Android ({formatApkSize(metadata.armeabiV7aSizeBytes)})
-                    </span>
-                  </a>
-                )}
-              </div>
-
-              {!resolvedIosUrl && (
-                <p className="text-[11px] text-slate-500">
-                  iPhone install link is not published yet — once an iOS Ad Hoc / Store build is published, iPhone Safari installation appears here automatically.
-                </p>
+              {metadata?.armeabiV7aDownloadUrl && (
+                <a
+                  href={metadata.armeabiV7aDownloadUrl}
+                  download={metadata.armeabiV7aFileName || "Girvasa_dev_armeabi-v7a.apk"}
+                  className="inline-flex items-center gap-1.5 px-3 h-10 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all"
+                >
+                  <Download className="w-3.5 h-3.5 text-slate-500" />
+                  <span>
+                    32-bit Android ({formatApkSize(metadata.armeabiV7aSizeBytes)})
+                  </span>
+                </a>
               )}
             </div>
           ) : (
@@ -344,7 +336,7 @@ export function AppShareDownloadCard({
               </span>
             </div>
 
-            {iosQr && resolvedIosUrl ? (
+            {iosQr && resolvedIosUrl && (
               <div className="flex flex-col items-center justify-center bg-white border border-indigo-200 rounded-2xl p-3.5">
                 <svg
                   role="img"
@@ -387,24 +379,6 @@ export function AppShareDownloadCard({
                     </>
                   )}
                 </button>
-              </div>
-            ) : (
-              <div
-                className="flex flex-col items-center justify-center bg-slate-50/80 border border-dashed border-slate-300 rounded-2xl p-3.5 text-center"
-                style={{ width: compact ? 132 : 152 }}
-              >
-                <div
-                  className="flex items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white/70"
-                  style={{ width: compact ? 88 : 104, height: compact ? 88 : 104 }}
-                >
-                  <QrCode className="w-8 h-8 text-slate-400" />
-                </div>
-                <span className="mt-2 text-[10px] font-bold text-slate-600">
-                  iOS Build QR Pending
-                </span>
-                <span className="mt-0.5 text-[9px] text-slate-500 leading-tight">
-                  Auto-activates when first iOS build is published
-                </span>
               </div>
             )}
           </div>
