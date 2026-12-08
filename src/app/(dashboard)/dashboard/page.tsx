@@ -230,9 +230,9 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setIsShareAppModalOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition-all"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold border border-emerald-200 shadow-sm transition-all"
             >
-              <Smartphone className="w-4 h-4" />
+              <Smartphone className="w-4 h-4 text-emerald-700" />
               <span>Share App (APK)</span>
             </button>
             <Link
