@@ -176,23 +176,23 @@ export default function DashboardPage() {
   const allCollections =
     bills.length > 0
       ? bills.map((b) => ({
-          id: b.id,
-          unit: b.unitNumber || "Flat",
-          member: b.buildingName ? `${b.buildingName} Resident` : "Member Account",
-          occupancy: `${b.buildingName || "Tower"} • Due ${b.dueDate ? formatDate(b.dueDate) : "Cycle End"}`,
-          voucher: b.billNumber || `INV-${b.id.substring(0, 8)}`,
-          cycle: b.periodName || "Active Cycle",
-          amount: b.totalAmount,
-          interest:
-            b.status === "OVERDUE" && b.outstandingAmount > b.totalAmount
-              ? `+${formatCurrency(b.outstandingAmount - b.totalAmount)} Pen`
-              : undefined,
-          channel: b.status === "PAID" ? "Online Payment" : "Payment Pending",
-          isVerified: b.status === "PAID",
-          status: b.status === "PAID" ? "Paid & Settled" : b.status === "OVERDUE" ? "Overdue" : "Pending",
-          type: b.status === "PAID" ? "PAID" : "OVERDUE",
-          isOverdue: b.status === "OVERDUE",
-        }))
+        id: b.id,
+        unit: b.unitNumber || "Flat",
+        member: b.buildingName ? `${b.buildingName} Resident` : "Member Account",
+        occupancy: `${b.buildingName || "Tower"} • Due ${b.dueDate ? formatDate(b.dueDate) : "Cycle End"}`,
+        voucher: b.billNumber || `INV-${b.id.substring(0, 8)}`,
+        cycle: b.periodName || "Active Cycle",
+        amount: b.totalAmount,
+        interest:
+          b.status === "OVERDUE" && b.outstandingAmount > b.totalAmount
+            ? `+${formatCurrency(b.outstandingAmount - b.totalAmount)} Pen`
+            : undefined,
+        channel: b.status === "PAID" ? "Online Payment" : "Payment Pending",
+        isVerified: b.status === "PAID",
+        status: b.status === "PAID" ? "Paid & Settled" : b.status === "OVERDUE" ? "Overdue" : "Pending",
+        type: b.status === "PAID" ? "PAID" : "OVERDUE",
+        isOverdue: b.status === "OVERDUE",
+      }))
       : [];
 
   const filteredCollections = allCollections.filter((c) => {
@@ -551,27 +551,24 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setCollectionTab("ALL")}
-                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
-                    collectionTab === "ALL" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${collectionTab === "ALL" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
                   All ({allCollections.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setCollectionTab("PAID_TODAY")}
-                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
-                    collectionTab === "PAID_TODAY" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${collectionTab === "PAID_TODAY" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
                   Paid ({allCollections.filter((c) => c.type === "PAID").length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setCollectionTab("OVERDUE")}
-                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
-                    collectionTab === "OVERDUE" ? "bg-red-100 text-red-700 shadow-sm font-bold" : "text-red-600 hover:bg-red-50"
-                  }`}
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${collectionTab === "OVERDUE" ? "bg-red-100 text-red-700 shadow-sm font-bold" : "text-red-600 hover:bg-red-50"
+                    }`}
                 >
                   Overdue ({allCollections.filter((c) => c.isOverdue).length})
                 </button>
@@ -610,16 +607,14 @@ export default function DashboardPage() {
                     {filteredCollections.map((col) => (
                       <tr
                         key={col.id}
-                        className={`hover:bg-slate-50/80 transition-colors ${
-                          col.isOverdue ? "bg-red-50/40 hover:bg-red-50/70" : ""
-                        }`}
+                        className={`hover:bg-slate-50/80 transition-colors ${col.isOverdue ? "bg-red-50/40 hover:bg-red-50/70" : ""
+                          }`}
                       >
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
                             <span
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
-                                col.isOverdue ? "bg-red-100 text-red-700" : "bg-emerald-50 text-[#107A48]"
-                              }`}
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${col.isOverdue ? "bg-red-100 text-red-700" : "bg-emerald-50 text-[#107A48]"
+                                }`}
                             >
                               {col.unit}
                             </span>
@@ -655,11 +650,10 @@ export default function DashboardPage() {
                         </td>
                         <td className="py-3 px-3">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${
-                              col.isOverdue
-                                ? "bg-red-50 text-red-700"
-                                : "bg-emerald-50 text-[#107A48]"
-                            }`}
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${col.isOverdue
+                              ? "bg-red-50 text-red-700"
+                              : "bg-emerald-50 text-[#107A48]"
+                              }`}
                           >
                             {col.status}
                           </span>
@@ -774,15 +768,13 @@ export default function DashboardPage() {
                   return (
                     <div
                       key={c.id}
-                      className={`p-3.5 rounded-xl flex flex-col gap-2 ${
-                        isHigh ? "bg-red-50/50 border border-red-200" : "bg-slate-50"
-                      }`}
+                      className={`p-3.5 rounded-xl flex flex-col gap-2 ${isHigh ? "bg-red-50/50 border border-red-200" : "bg-slate-50"
+                        }`}
                     >
                       <div className="flex items-center justify-between">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wide ${
-                            isHigh ? "bg-red-600 text-white" : "bg-slate-100 text-slate-800"
-                          }`}
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wide ${isHigh ? "bg-red-600 text-white" : "bg-slate-100 text-slate-800"
+                            }`}
                         >
                           {c.priority} SEVERITY
                         </span>
