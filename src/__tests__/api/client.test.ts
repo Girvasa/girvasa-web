@@ -198,6 +198,36 @@ describe("ApiClient", () => {
     expect(result).toEqual({ message: "recovered" });
   });
 
+  it("should NOT trigger failover when primary returns structured ProblemDetail 502/503 JSON", async () => {
+    const fallbackClient = new ApiClient(
+      "http://localhost:8080/api/v1",
+      "https://girvasa-backend-dev.onrender.com/api/v1"
+    );
+
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: false,
+      status: 502,
+      statusText: "Bad Gateway",
+      headers: new Headers({ "content-type": "application/problem+json" }),
+      json: async () => ({
+        status: 502,
+        code: "OTP_DELIVERY_FAILED",
+        detail: "Unable to deliver verification code via WhatsApp. Please retry shortly or use SMS OTP.",
+      }),
+    });
+    global.fetch = fetchMock;
+
+    await expect(
+      fallbackClient.post("/auth/otp/request", { mobileNumber: "+919876543210", channel: "WHATSAPP" })
+    ).rejects.toMatchObject({
+      status: 502,
+      code: "OTP_DELIVERY_FAILED",
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fallbackClient.isFallbackActive()).toBe(false);
+  });
+
   it("should reset to primary URL when resetToPrimary is called", () => {
     const fallbackClient = new ApiClient(
       "http://localhost:8080/api/v1",
