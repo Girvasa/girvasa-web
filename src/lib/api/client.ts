@@ -318,18 +318,27 @@ export class ApiClient {
       }
     }
 
+    const isStructuredJsonResponse = (res: Response) => {
+      const contentType = res.headers?.get("content-type")?.toLowerCase() || "";
+      return contentType.includes("json");
+    };
+
     try {
       const fetchConfig =
         this.isFallbackActive() && !config.signal
-          ? { ...config, signal: createTimeoutSignal(3000) }
+          ? { ...config, signal: createTimeoutSignal(30000) }
           : config;
       response = await fetch(url, fetchConfig);
       if (!response) {
         throw new Error("No response from primary API");
       }
 
-      // If primary returned a bad gateway / gateway timeout (502, 503, 504), fail over
-      if (canFallback && (response.status === 502 || response.status === 503 || response.status === 504)) {
+      // Only fail over on infrastructure proxy 502/503/504 pages, not structured backend JSON errors (e.g. OTP_DELIVERY_FAILED)
+      if (
+        canFallback &&
+        (response.status === 502 || response.status === 503 || response.status === 504) &&
+        !isStructuredJsonResponse(response)
+      ) {
         console.warn(
           `[ApiClient] Primary API (${this.primaryUrl}) returned HTTP ${response.status}. Retrying via fallback Dev Tunnel (${this.fallbackUrl})...`
         );
@@ -355,7 +364,7 @@ export class ApiClient {
           : this.buildUrl(endpoint, this.fallbackUrl);
 
         try {
-          const timeoutSignal = !config.signal ? createTimeoutSignal(3000) : config.signal;
+          const timeoutSignal = !config.signal ? createTimeoutSignal(30000) : config.signal;
           response = await fetch(fallbackTargetUrl, { ...config, signal: timeoutSignal });
           if (!response) {
             throw new Error("No response from fallback API");
@@ -468,7 +477,10 @@ export class ApiClient {
         );
       }
 
+      const hasStructuredProblemCode =
+        Boolean(payload && typeof payload === "object" && "code" in payload && payload.code);
       if (
+        !hasStructuredProblemCode &&
         (process.env.NODE_ENV === "test" || process.env.NEXT_PUBLIC_ENABLE_DEV_MOCKS === "true") &&
         response.status >= 502 &&
         response.status <= 504 &&
