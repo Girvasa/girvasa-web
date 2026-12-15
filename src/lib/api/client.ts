@@ -477,6 +477,21 @@ export class ApiClient {
         );
       }
 
+      if ((response.status === 503 || payload?.code === "PLATFORM_MAINTENANCE") && typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("platform:maintenance", {
+            detail: {
+              active: true,
+              title: payload?.title || "Scheduled Platform Maintenance",
+              bannerMessage:
+                payload?.detail ||
+                payload?.message ||
+                "Girvasa Society OS is currently undergoing scheduled maintenance. Please check back shortly.",
+            },
+          })
+        );
+      }
+
       const hasStructuredProblemCode =
         Boolean(payload && typeof payload === "object" && "code" in payload && payload.code);
       if (
