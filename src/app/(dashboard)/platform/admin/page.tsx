@@ -101,7 +101,7 @@ export default function SuperAdminConsolePage() {
   const [broadcastPayload, setBroadcastPayload] = useState<BroadcastNotificationRequest>({
     title: "",
     message: "",
-    channels: ["PUSH"],
+    channels: ["PUSH", "IN_APP"],
     targetAudience: "ALL",
     priority: "HIGH",
   });
@@ -479,20 +479,36 @@ export default function SuperAdminConsolePage() {
       showToast("Please enter title and message", "error");
       return;
     }
+    if (!broadcastPayload.channels || broadcastPayload.channels.length === 0) {
+      showToast("Please select at least one delivery channel (Push or In-App)", "error");
+      return;
+    }
     setIsBroadcasting(true);
     try {
-      const res = await endpoints.platformAdmin.broadcastNotification(broadcastPayload);
-      showToast(`Broadcast dispatched successfully to ${res.deliveredCount} active recipients!`);
+      const res: any = await endpoints.platformAdmin.broadcastNotification(broadcastPayload);
+      const pushTargets = Number(res?.pushTargetedDevices ?? 0);
+      const pushSent = Number(res?.pushDeliveredCount ?? 0);
+      const inAppCount = Number(res?.inAppCount ?? 0);
+      if (broadcastPayload.channels.includes("PUSH") && res?.fcmConfigured === false) {
+        showToast(
+          `Saved ${inAppCount} in-app alerts, but Firebase FCM is not configured on backend (0/${pushTargets} push sent).`
+        );
+      } else {
+        showToast(
+          `Broadcast dispatched! Recipients: ${res.deliveredCount} (Push: ${pushSent}/${pushTargets}, In-App: ${inAppCount})`
+        );
+      }
       setBroadcastModalOpen(false);
       setBroadcastPayload({
         title: "",
         message: "",
-        channels: ["PUSH"],
+        channels: ["PUSH", "IN_APP"],
         targetAudience: "ALL",
         priority: "HIGH",
       });
-    } catch {
-      showToast("Failed to dispatch broadcast notification", "error");
+    } catch (err: any) {
+      const msg = err?.detail || err?.message || "Failed to dispatch broadcast notification";
+      showToast(msg, "error");
     } finally {
       setIsBroadcasting(false);
     }
@@ -586,13 +602,18 @@ export default function SuperAdminConsolePage() {
     try {
       const updated = await endpoints.platformAdmin.updateMaintenanceConfig(maintenanceForm);
       setMaintenance(updated);
+      setMaintenanceForm(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("maintenance:updated", { detail: updated }));
+      }
       showToast(
-        maintenanceForm.isMaintenanceMode
+        updated.isMaintenanceMode
           ? "SYSTEM MAINTENANCE MODE IS NOW ACTIVE! Public access restricted."
           : "Maintenance mode configured and saved."
       );
-    } catch {
-      showToast("Failed to update maintenance settings", "error");
+    } catch (err: any) {
+      const msg = err?.detail || err?.message || "Failed to update maintenance settings";
+      showToast(msg, "error");
     }
   };
 
@@ -1660,7 +1681,7 @@ export default function SuperAdminConsolePage() {
                 <label className="font-semibold text-slate-700 block mb-1">Scheduled Start Time</label>
                 <input
                   type="datetime-local"
-                  value={maintenanceForm.scheduledStart.slice(0, 16)}
+                  value={(maintenanceForm.scheduledStart || "").slice(0, 16)}
                   onChange={(e) => setMaintenanceForm({ ...maintenanceForm, scheduledStart: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none"
                 />
@@ -1669,7 +1690,7 @@ export default function SuperAdminConsolePage() {
                 <label className="font-semibold text-slate-700 block mb-1">Scheduled End / Restoration Time</label>
                 <input
                   type="datetime-local"
-                  value={maintenanceForm.scheduledEnd.slice(0, 16)}
+                  value={(maintenanceForm.scheduledEnd || "").slice(0, 16)}
                   onChange={(e) => setMaintenanceForm({ ...maintenanceForm, scheduledEnd: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none"
                 />
@@ -2598,6 +2619,38 @@ export default function SuperAdminConsolePage() {
                     <option value="HIGH">High Priority</option>
                     <option value="URGENT">URGENT Emergency Alert</option>
                   </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Delivery Channels</label>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  {(["PUSH", "IN_APP", "SMS"] as const).map((channel) => {
+                    const checked = broadcastPayload.channels.includes(channel);
+                    return (
+                      <label
+                        key={channel}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+                          checked
+                            ? "border-indigo-600 bg-indigo-50 text-indigo-800"
+                            : "border-slate-300 bg-white text-slate-600"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            const next = e.target.checked
+                              ? Array.from(new Set([...broadcastPayload.channels, channel]))
+                              : broadcastPayload.channels.filter((c) => c !== channel);
+                            setBroadcastPayload({ ...broadcastPayload, channels: next });
+                          }}
+                          className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        />
+                        <span>{channel === "IN_APP" ? "In-App Feed" : channel === "PUSH" ? "Mobile/Web Push" : "SMS"}</span>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 

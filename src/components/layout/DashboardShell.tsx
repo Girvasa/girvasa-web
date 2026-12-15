@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { GirvasaLogo } from "@/components/common/GirvasaLogo";
+import { MaintenanceAlertBanner } from "@/components/layout/MaintenanceAlertBanner";
 import { SubscriptionAlertBanner } from "@/components/subscription/SubscriptionAlertBanner";
 import { EmergencyAlertBanner } from "@/components/emergency/EmergencyAlertBanner";
 import { WebAccessGatekeeper } from "./WebAccessGatekeeper";
@@ -18,14 +19,16 @@ import { SocietySubscriptionDetailResponse } from "@/types/subscription";
 export const DashboardShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isSubscriptionExpired, setIsSubscriptionExpired] = useState(false);
+  const [isMaintenanceLocked, setIsMaintenanceLocked] = useState(false);
   const { isAuthenticated, isLoading } = useAuth();
   const { activeSocietyId, isLoadingTenant } = useTenant();
-  const { isWebAuthorized } = usePermission();
+  const { isWebAuthorized, isPlatformSuperAdmin } = usePermission();
   const router = useRouter();
   const pathname = usePathname();
 
   const isPlatformRoute = Boolean(pathname?.startsWith("/platform"));
   const isSubscriptionLocked = isSubscriptionExpired && !isPlatformRoute;
+  const isPortalLocked = isSubscriptionLocked || (isMaintenanceLocked && !isPlatformSuperAdmin);
 
   const handleSubscriptionChange = React.useCallback((sub: SocietySubscriptionDetailResponse | null) => {
     setIsSubscriptionExpired(Boolean(sub?.isExpired));
@@ -136,9 +139,10 @@ export const DashboardShell: React.FC<{ children: React.ReactNode }> = ({ childr
           <Header onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
           <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
             <div className="mx-auto max-w-7xl min-w-0">
+              <MaintenanceAlertBanner onMaintenanceChange={setIsMaintenanceLocked} />
               <EmergencyAlertBanner />
               <SubscriptionAlertBanner onSubscriptionChange={handleSubscriptionChange} />
-              {!isSubscriptionLocked && children}
+              {!isPortalLocked && children}
             </div>
           </main>
         </div>

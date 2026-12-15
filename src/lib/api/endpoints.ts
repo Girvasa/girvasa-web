@@ -720,4 +720,17 @@ export const endpoints = {
     getSetting: (key: string) =>
       api.get<{ key: string; value: string | null }>(`/settings/${encodeURIComponent(key)}`),
   },
+
+  // Public Platform Operational Status
+  publicStatus: {
+    getMaintenance: () =>
+      api.get<{
+        isMaintenanceMode: boolean;
+        scheduledStart?: string | null;
+        scheduledEnd?: string | null;
+        title?: string | null;
+        bannerMessage?: string | null;
+        affectedServices?: string[];
+      }>("/public/maintenance", { skipAuth: true, skipTenant: true }),
+  },
 };

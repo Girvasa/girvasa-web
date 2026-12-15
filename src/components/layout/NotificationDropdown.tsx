@@ -3,7 +3,11 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Bell, CheckCheck, ExternalLink, ShieldAlert, Sparkles, X } from "lucide-react";
 import { api } from "@/lib/api/client";
-import { requestNotificationPermission, isPushNotificationSupported } from "@/lib/notifications/webPushService";
+import {
+  requestNotificationPermission,
+  isPushNotificationSupported,
+  registerPushServiceWorker,
+} from "@/lib/notifications/webPushService";
 import { useRouter } from "next/navigation";
 import { useTenant } from "@/lib/tenant/TenantContext";
 
@@ -132,6 +136,9 @@ export const NotificationDropdown: React.FC = () => {
   const handleEnablePush = async () => {
     const permission = await requestNotificationPermission();
     setPushStatus(permission);
+    if (permission === "granted") {
+      await registerPushServiceWorker();
+    }
   };
 
   return (
