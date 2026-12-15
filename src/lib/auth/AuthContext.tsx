@@ -9,6 +9,7 @@ import {
   UserResponse,
 } from "@/types/auth";
 import { endpoints } from "../api/endpoints";
+import { registerPushServiceWorker, unregisterWebDeviceToken } from "../notifications/webPushService";
 import { tokenStorage } from "./tokenStorage";
 import { broadcastSessionEvent, registerSessionSync, claimPrimaryTab, isPrimaryTab, getTabId } from "./sessionSync";
 
@@ -271,6 +272,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
+    try {
+      await unregisterWebDeviceToken();
+    } catch {
+      // Ignore cleanup errors on logout
+    }
     try {
       await endpoints.auth.logout();
     } catch {

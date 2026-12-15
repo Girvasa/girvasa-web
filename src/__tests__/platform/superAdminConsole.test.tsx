@@ -232,4 +232,103 @@ describe("Super Admin Console Page", () => {
       expect(endpoints.platformAdmin.resetWhatsAppSession).toHaveBeenCalledTimes(1);
     });
   });
+
+  it("should render Maintenance tab safely with null schedule timestamps and save updated maintenance state", async () => {
+    vi.spyOn(endpoints.platformAdmin, "getMaintenanceConfig").mockResolvedValue({
+      isMaintenanceMode: false,
+      scheduledStart: null as any,
+      scheduledEnd: null as any,
+      title: "Core DB Upgrade",
+      bannerMessage: "Temporary maintenance window",
+      allowAdminBypass: true,
+      affectedServices: [],
+    });
+    const updateSpy = vi.spyOn(endpoints.platformAdmin, "updateMaintenanceConfig").mockResolvedValue({
+      isMaintenanceMode: true,
+      scheduledStart: "",
+      scheduledEnd: "",
+      title: "Core DB Upgrade",
+      bannerMessage: "Temporary maintenance window",
+      allowAdminBypass: true,
+      affectedServices: [],
+    });
+
+    vi.spyOn(usePermissionModule, "usePermission").mockReturnValue({
+      isPlatformSuperAdmin: true,
+      isPlatformAdmin: true,
+      isSocietyAdmin: true,
+      isAccountant: true,
+      isWebAuthorized: true,
+      permissions: ["*"],
+      roles: ["PLATFORM_SUPER_ADMIN"],
+      hasPermission: vi.fn().mockReturnValue(true),
+      hasRole: vi.fn().mockReturnValue(true),
+      canAccessModule: vi.fn().mockReturnValue(true),
+    });
+
+    render(<SuperAdminConsolePage />);
+
+    const maintTab = await screen.findByRole("button", { name: /Maintenance Mode/i });
+    fireEvent.click(maintTab);
+
+    expect(await screen.findByText(/Server Downtime & Scheduled Maintenance Window/i)).toBeDefined();
+    const saveBtn = await screen.findByRole("button", { name: /Save Downtime Settings/i });
+    fireEvent.click(saveBtn);
+
+    await waitFor(() => {
+      expect(updateSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("should dispatch broadcast notification with PUSH and IN_APP channels and show warning when FCM is unconfigured", async () => {
+    const broadcastSpy = vi.spyOn(endpoints.platformAdmin, "broadcastNotification").mockResolvedValue({
+      success: true,
+      deliveredCount: 15,
+      inAppCount: 15,
+      pushTargetedDevices: 0,
+      pushDeliveredCount: 0,
+      fcmConfigured: false,
+    } as any);
+
+    vi.spyOn(usePermissionModule, "usePermission").mockReturnValue({
+      isPlatformSuperAdmin: true,
+      isPlatformAdmin: true,
+      isSocietyAdmin: true,
+      isAccountant: true,
+      isWebAuthorized: true,
+      permissions: ["*"],
+      roles: ["PLATFORM_SUPER_ADMIN"],
+      hasPermission: vi.fn().mockReturnValue(true),
+      hasRole: vi.fn().mockReturnValue(true),
+      canAccessModule: vi.fn().mockReturnValue(true),
+    });
+
+    render(<SuperAdminConsolePage />);
+
+    const sendTrigger = await screen.findByRole("button", { name: /Broadcast Push/i });
+    fireEvent.click(sendTrigger);
+
+    fireEvent.change(screen.getByPlaceholderText(/Critical Water Supply Maintenance Notice/i), {
+      target: { value: "Scheduled App Update" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/Detailed announcement displayed on mobile lock screen/i), {
+      target: { value: "Update v1.2 is ready." },
+    });
+
+    expect(screen.getByText(/Mobile\/Web Push/i)).toBeDefined();
+    expect(screen.getByText(/In-App Feed/i)).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: /Dispatch Broadcast Now/i }));
+
+    await waitFor(() => {
+      expect(broadcastSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Scheduled App Update",
+          message: "Update v1.2 is ready.",
+          channels: ["PUSH", "IN_APP"],
+        })
+      );
+    });
+    expect(await screen.findByText(/Firebase FCM is not configured on backend/i)).toBeDefined();
+  });
 });
