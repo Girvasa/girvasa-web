@@ -28,6 +28,8 @@ import {
   BillingPreviewResponse,
   BillingRunResponse,
   BillSummaryResponse,
+  OverdueAssessmentSummaryResponse,
+  SocietyConfigurationItem,
   ChargeHeadResponse,
   CreateBillingPeriodRequest,
   MyBillingAccountResponse,
@@ -308,6 +310,10 @@ export const endpoints = {
       api.get<ChargeHeadResponse[]>("/billing/charge-heads", { params }),
     createChargeHead: (data: any) =>
       api.post<ChargeHeadResponse>("/billing/charge-heads", data),
+    assessOverdue: () =>
+      api.post<OverdueAssessmentSummaryResponse>("/billing/overdue/assess", {}),
+    waiveLateFee: (billId: string, reason: string) =>
+      api.post<BillDetailResponse>(`/billing/bills/${billId}/waive-late-fee`, { reason }),
     updateChargeHead: (chargeHeadId: string, data: any) =>
       api.patch<ChargeHeadResponse>(`/billing/charge-heads/${chargeHeadId}`, data),
   },
@@ -719,6 +725,20 @@ export const endpoints = {
   settings: {
     getSetting: (key: string) =>
       api.get<{ key: string; value: string | null }>(`/settings/${encodeURIComponent(key)}`),
+    listByCategory: async (category?: string): Promise<SocietyConfigurationItem[]> => {
+      const res = await api.get<SocietyConfigurationItem[] | { data?: SocietyConfigurationItem[] }>(
+        "/societies/current/configuration",
+        { params: category ? { category } : undefined }
+      );
+      return Array.isArray(res) ? res : res?.data || [];
+    },
+    getConfiguration: (key: string) =>
+      api.get<SocietyConfigurationItem>(`/societies/current/configuration/${encodeURIComponent(key)}`),
+    updateConfiguration: (key: string, value: string, expectedVersion?: number) =>
+      api.put<SocietyConfigurationItem>(
+        `/societies/current/configuration/${encodeURIComponent(key)}`,
+        expectedVersion !== undefined ? { value, expectedVersion } : { value }
+      ),
   },
 
   // Public Platform Operational Status
