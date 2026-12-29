@@ -219,9 +219,8 @@ export const NotificationDropdown: React.FC = () => {
                 <div
                   key={item.id}
                   onClick={() => handleNotificationClick(item)}
-                  className={`p-3.5 hover:bg-slate-50 cursor-pointer transition-colors relative ${
-                    !item.readAt ? "bg-emerald-50/20" : ""
-                  }`}
+                  className={`p-3.5 hover:bg-slate-50 cursor-pointer transition-colors relative ${!item.readAt ? "bg-emerald-50/20" : ""
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center space-x-1.5">
@@ -229,9 +228,8 @@ export const NotificationDropdown: React.FC = () => {
                         <ShieldAlert className="w-4 h-4 text-red-500 shrink-0" />
                       ) : null}
                       <p
-                        className={`text-xs ${
-                          !item.readAt ? "font-semibold text-slate-900" : "font-medium text-slate-700"
-                        }`}
+                        className={`text-xs ${!item.readAt ? "font-semibold text-slate-900" : "font-medium text-slate-700"
+                          }`}
                       >
                         {item.title}
                       </p>

@@ -101,6 +101,7 @@ export default function BillingPage() {
   const { canAccessModule, hasPermission, isPlatformSuperAdmin } = usePermission();
   const canAccessBilling = canAccessModule("billing");
   const canGenerateBills = isPlatformSuperAdmin || hasPermission("billing.create");
+  const canWaiveLateFee = isPlatformSuperAdmin || hasPermission("billing.edit");
 
   const [search, setSearch] = useState("");
   const [wingFilter, setWingFilter] = useState("all");
@@ -120,6 +121,8 @@ export default function BillingPage() {
   const [latestRun, setLatestRun] = useState<BillingRunResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lateFeePercentage, setLateFeePercentage] = useState<number>(10);
+  const [lateFeeGraceDays, setLateFeeGraceDays] = useState<number>(0);
 
   const fetchLiveBills = useCallback(async () => {
     if (!activeSocietyId) return;
@@ -146,11 +149,10 @@ export default function BillingPage() {
       if (data.length > 0) {
         const mapped: LedgerRow[] = data.map((b) => {
           const isPaid = b.status === "PAID";
-          const isOverdue = b.status === "OVERDUE";
-          const total = b.totalAmount || b.subtotal + (b.taxAmount || 0);
-          const maint = Math.round(b.subtotal * 0.7) || total;
-          const sinking = Math.round(b.subtotal * 0.15) || 0;
-          const repair = Math.round(b.subtotal * 0.15) || 0;
+          const isOverdue = b.status === "OVERDUE" || Boolean(b.overdue);
+          const lateFee = b.lateFee ?? 0;
+          const total = b.totalAmount || b.subtotal + lateFee + (b.taxAmount || 0);
+          const maint = b.subtotal || total;
 
           return {
             id: b.id,
@@ -158,14 +160,19 @@ export default function BillingPage() {
             member: b.buildingName ? `${b.buildingName} Resident` : "Flat Member",
             occupancy: `${b.buildingName || "Main Tower"} • Allotted`,
             maint,
-            sinking,
-            repair,
-            parking: 350,
+            sinking: 0,
+            repair: 0,
+            parking: 0,
             noc: 0,
-            arrears: b.outstandingAmount > total ? b.outstandingAmount - total : 0,
+            arrears: Math.max(0, b.outstandingAmount - lateFee),
+            interest: lateFee > 0 ? lateFee : undefined,
             netPayable: total,
             dueDate: b.dueDate ? formatDate(b.dueDate) : "Due Date Pending",
-            payDateSubtitle: isPaid ? "Paid & Reconciled" : isOverdue ? "Overdue Cutoff" : "Awaiting Settlement",
+            payDateSubtitle: isPaid
+              ? "Paid • No Dues"
+              : isOverdue
+              ? `${b.daysOverdue ?? 1}d Overdue`
+              : "Awaiting Settlement",
             status: isPaid ? "PAID" : isOverdue ? "OVERDUE" : "CHQ_CLEARING",
             statusBadge: b.status,
             periodName: b.billingPeriodName || b.periodName,
@@ -193,6 +200,21 @@ export default function BillingPage() {
       setIsLoading(false);
     }
   }, [canAccessBilling, fetchLiveBills]);
+
+  useEffect(() => {
+    if (!canAccessBilling || !activeSocietyId) return;
+    endpoints.settings
+      .listByCategory?.("BILLING")
+      ?.then((billingConfigs) => {
+        if (!Array.isArray(billingConfigs)) return;
+        const cfgMap = new Map(billingConfigs.map((c) => [c.key, c.value]));
+        const pct = Number(cfgMap.get("billing.late_fee_percentage"));
+        const grace = Number(cfgMap.get("billing.late_fee_grace_days"));
+        if (!Number.isNaN(pct)) setLateFeePercentage(pct);
+        if (!Number.isNaN(grace)) setLateFeeGraceDays(grace);
+      })
+      .catch(() => {});
+  }, [canAccessBilling, activeSocietyId]);
 
   if (!canAccessBilling) {
     return (
@@ -423,12 +445,12 @@ export default function BillingPage() {
               {formatCurrency(ledger.reduce((acc, r) => acc + (r.interest || 0), 0))}
             </div>
             <div className="flex items-center gap-1 mt-1 text-xs text-slate-500">
-              <span>Bye-law 166 (21% p.a.)</span>
+              <span>{lateFeePercentage.toFixed(2)}% Overdue Policy</span>
             </div>
           </div>
           <div className="mt-3 pt-2 bg-[#f2f3ff] rounded-lg p-2 flex items-center justify-between text-xs">
-            <span className="text-slate-500">Compound Rate:</span>
-            <span className="text-slate-900 font-bold">1.75% / month</span>
+            <span className="text-slate-500">Grace Window:</span>
+            <span className="text-slate-900 font-bold">{lateFeeGraceDays} day(s)</span>
           </div>
         </div>
 
@@ -847,11 +869,13 @@ export default function BillingPage() {
                     </div>
                   </td>
                   <td className="px-4 text-right tabular-nums">
-                    {row.arrears > 0 ? (
+                    {row.arrears > 0 || (row.interest ?? 0) > 0 ? (
                       <div className="flex flex-col items-end">
                         <span className="font-bold text-[#ba1a1a]">₹{row.arrears.toLocaleString()}</span>
-                        {row.interest && (
-                          <span className="text-[10px] text-[#ba1a1a]">+ Int ₹{row.interest}</span>
+                        {(row.interest ?? 0) > 0 && (
+                          <span className="text-[10px] font-semibold text-[#ba1a1a]">
+                            + Late Fee ₹{(row.interest ?? 0).toLocaleString()}
+                          </span>
                         )}
                       </div>
                     ) : (
@@ -936,6 +960,27 @@ export default function BillingPage() {
                         >
                           <CreditCard className="w-3.5 h-3.5" />
                           <span>Pay</span>
+                        </button>
+                      )}
+                      {canWaiveLateFee && (row.interest ?? 0) > 0 && row.status !== "PAID" && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const reason = window.prompt(
+                              `Waive late fee of ₹${row.interest} on Unit ${row.unit}? Enter reason:`,
+                              "Approved goodwill waiver"
+                            );
+                            if (!reason || !reason.trim()) return;
+                            try {
+                              await endpoints.billing.waiveLateFee(row.id, reason.trim());
+                              await fetchLiveBills();
+                            } catch (err: any) {
+                              alert(err?.detail || err?.message || "Failed to waive late fee.");
+                            }
+                          }}
+                          className="h-8 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg font-semibold"
+                        >
+                          Waive Fee
                         </button>
                       )}
                     </div>

@@ -27,8 +27,9 @@ import { usePermission } from "@/lib/rbac/usePermission";
 
 export default function SettingsPage() {
   const { currentSociety, activeSocietyId } = useTenant();
-  const { canAccessModule } = usePermission();
+  const { canAccessModule, hasPermission, isPlatformSuperAdmin } = usePermission();
   const canAccessSettings = canAccessModule("settings");
+  const canEditOverduePolicy = isPlatformSuperAdmin || hasPermission("society.config.edit");
 
   // Active navigation tab: Profile, Billing, and Subscription
   const [activeTab, setActiveTab] = useState<"PROFILE" | "BILLING" | "SUBSCRIPTION">("PROFILE");
@@ -49,8 +50,10 @@ export default function SettingsPage() {
 
   // Billing Rules Form State
   const [billingCycle, setBillingCycle] = useState("MONTHLY");
-  const [gracePeriodDays, setGracePeriodDays] = useState("15");
-  const [interestRate, setInterestRate] = useState("21.00");
+  const [gracePeriodDays, setGracePeriodDays] = useState("0");
+  const [interestRate, setInterestRate] = useState("10.00");
+  const [lateFeeEnabled, setLateFeeEnabled] = useState(true);
+  const [overdueReminderEnabled, setOverdueReminderEnabled] = useState(true);
   const [sinkingRate, setSinkingRate] = useState("0.25");
   const [repairRate, setRepairRate] = useState("0.75");
   const [nocCap, setNocCap] = useState("10");
@@ -73,6 +76,26 @@ export default function SettingsPage() {
           setChargeHeadId(mainHead.id);
           setMaintenanceMode(mainHead.calculationType || "FIXED_AMOUNT");
           setMaintenanceAmount(mainHead.rate?.toString() || "2000.00");
+        }
+      })
+      .catch(() => {});
+
+    endpoints.settings
+      .listByCategory?.("BILLING")
+      ?.then((configs) => {
+        if (!Array.isArray(configs)) return;
+        const map = new Map(configs.map((c) => [c.key, c.value]));
+        if (map.has("billing.late_fee_enabled")) {
+          setLateFeeEnabled(map.get("billing.late_fee_enabled") !== "false");
+        }
+        if (map.has("billing.late_fee_percentage")) {
+          setInterestRate(map.get("billing.late_fee_percentage") || "10.00");
+        }
+        if (map.has("billing.late_fee_grace_days")) {
+          setGracePeriodDays(map.get("billing.late_fee_grace_days") || "0");
+        }
+        if (map.has("billing.overdue_reminder_enabled")) {
+          setOverdueReminderEnabled(map.get("billing.overdue_reminder_enabled") !== "false");
         }
       })
       .catch(() => {});
@@ -118,6 +141,23 @@ export default function SettingsPage() {
           setChargeHeadId(res.id || res.data.id);
         }
       }
+
+      if (activeTab === "BILLING" && canEditOverduePolicy) {
+        const pct = Number(interestRate);
+        const grace = Math.max(0, Math.min(30, parseInt(gracePeriodDays || "0", 10) || 0));
+        if (Number.isNaN(pct) || pct < 0 || pct > 100) {
+          alert("Overdue Late Fee percentage must be between 0.00% and 100.00%.");
+          setIsSaving(false);
+          return;
+        }
+        await Promise.all([
+          endpoints.settings.updateConfiguration("billing.late_fee_enabled", lateFeeEnabled ? "true" : "false"),
+          endpoints.settings.updateConfiguration("billing.late_fee_percentage", pct.toFixed(2)),
+          endpoints.settings.updateConfiguration("billing.late_fee_grace_days", String(grace)),
+          endpoints.settings.updateConfiguration("billing.overdue_reminder_enabled", overdueReminderEnabled ? "true" : "false"),
+        ]);
+      }
+
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3500);
     } catch (err: any) {
@@ -415,32 +455,73 @@ export default function SettingsPage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Payment Grace Window (Days)
+                      Payment Grace Window (Days After Due Date)
                     </label>
                     <Input
                       type="number"
+                      min={0}
+                      max={30}
                       value={gracePeriodDays}
                       onChange={(e) => setGracePeriodDays(e.target.value)}
-                      placeholder="15"
+                      disabled={!canEditOverduePolicy}
+                      placeholder="0"
                       required
                     />
+                    <span className="text-[10px] text-slate-400 mt-1 block">
+                      0 days applies overdue charge immediately at 00:05 IST next day
+                    </span>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Default Interest Surcharge (% p.a.)
+                      Overdue Late Fee (% of Monthly Maintenance) — Admin Only
                     </label>
                     <Input
                       type="number"
+                      min={0}
+                      max={100}
                       step="0.01"
                       value={interestRate}
                       onChange={(e) => setInterestRate(e.target.value)}
-                      placeholder="21.00"
+                      disabled={!canEditOverduePolicy}
+                      placeholder="10.00"
                       required
                     />
                     <span className="text-[10px] text-slate-400 mt-1 block">
-                      Capped at 21% p.a. per Model Bye-Law 166
+                      {canEditOverduePolicy
+                        ? "Applied automatically past due date + grace period (range 0.00% – 100.00%)"
+                        : "Locked: Only Society Admin can update overdue penalty rates"}
                     </span>
+                  </div>
+
+                  <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                    <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                      <div>
+                        <div className="text-xs font-semibold text-slate-800">Auto-Assess Overdue Late Fee</div>
+                        <div className="text-[10px] text-slate-500">Enforce percentage penalty on unpaid bills after due date</div>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={lateFeeEnabled}
+                        onChange={(e) => setLateFeeEnabled(e.target.checked)}
+                        disabled={!canEditOverduePolicy}
+                        className="h-4 w-4 accent-[#070235]"
+                      />
+                    </label>
+
+                    <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                      <div>
+                        <div className="text-xs font-semibold text-slate-800">Due-Date &amp; Overdue Alerts</div>
+                        <div className="text-[10px] text-slate-500">Max 2 alerts on due date + overdue follow-ups until PAID</div>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={overdueReminderEnabled}
+                        onChange={(e) => setOverdueReminderEnabled(e.target.checked)}
+                        disabled={!canEditOverduePolicy}
+                        className="h-4 w-4 accent-[#070235]"
+                      />
+                    </label>
                   </div>
 
                   <div>

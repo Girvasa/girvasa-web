@@ -41,6 +41,11 @@ export interface BillSummaryResponse {
   subtotal: number;
   taxAmount?: number;
   lateFee?: number;
+  lateFeeRateApplied?: number | null;
+  lateFeeAppliedAt?: string | null;
+  lateFeeWaived?: boolean;
+  overdue?: boolean;
+  daysOverdue?: number;
   adjustmentAmount?: number;
   totalAmount: number;
   paidAmount: number;
@@ -160,11 +165,40 @@ export interface MyAccountInvoice {
   billingPeriod?: string;
   billDate?: string | null;
   dueDate?: string | null;
+  subtotal?: number;
+  lateFee?: number;
+  lateFeeRateApplied?: number | null;
+  lateFeeWaived?: boolean;
+  overdue?: boolean;
+  daysOverdue?: number;
   totalAmount: number;
   paidAmount: number;
   outstandingAmount?: number;
   status: string;
   lineItems?: MyAccountInvoiceLineItem[];
+}
+
+export interface LateFeePolicyDto {
+  enabled: boolean;
+  percentage: number;
+  graceDays: number;
+}
+
+export interface SocietyConfigurationItem {
+  key: string;
+  value: string;
+  valueType: "STRING" | "INTEGER" | "DECIMAL" | "BOOLEAN" | "ENUM" | string;
+  category: string;
+  description?: string;
+  isEditable: boolean;
+  isOverridden: boolean;
+  version?: number;
+}
+
+export interface OverdueAssessmentSummaryResponse {
+  societyId: string;
+  assessedBillsCount: number;
+  totalLateFeesApplied: number;
 }
 
 export interface MyBillingAccountResponse {
@@ -175,4 +209,5 @@ export interface MyBillingAccountResponse {
   advanceBalance: number;
   invoices: MyAccountInvoice[];
   units?: MyUnitSummary[];
+  lateFeePolicy?: LateFeePolicyDto;
 }
