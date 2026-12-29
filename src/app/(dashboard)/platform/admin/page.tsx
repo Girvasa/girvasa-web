@@ -46,7 +46,9 @@ import {
 import { usePermission } from "@/lib/rbac/usePermission";
 import { AccessDenied } from "@/components/common/AccessDenied";
 import { WhatsAppGatewayPairingCard } from "@/components/platform/WhatsAppGatewayPairingCard";
+import { AppReleaseGovernancePanel } from "@/components/platform/AppReleaseGovernancePanel";
 import { endpoints } from "@/lib/api/endpoints";
+import { AppReleaseItem } from "@/types/appDistribution";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import {
   AppVersionConfig,
@@ -69,6 +71,7 @@ import { SubscriptionOrderResponse } from "@/types/payment";
 
 type AdminTab =
   | "SETTINGS_FEATURES"
+  | "APP_RELEASES"
   | "SMS_NOTIFICATIONS"
   | "RBAC_PERMISSIONS"
   | "USERS_PROFILES"
@@ -87,12 +90,22 @@ export default function SuperAdminConsolePage() {
   const { isPlatformSuperAdmin } = usePermission();
   const [activeTab, setActiveTab] = useState<AdminTab>("SETTINGS_FEATURES");
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const tabParam = new URLSearchParams(window.location.search).get("tab");
+      if (tabParam === "APP_RELEASES") {
+        setActiveTab("APP_RELEASES");
+      }
+    }
+  }, []);
+
   // Loading & Action Toast
   const [isLoading, setIsLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" | "info" } | null>(null);
 
-  // 1. App Versions & Feature Flags
+  // 1. App Versions, Releases & Feature Flags
   const [appVersions, setAppVersions] = useState<AppVersionConfig | null>(null);
+  const [appReleases, setAppReleases] = useState<AppReleaseItem[]>([]);
   const [featureFlags, setFeatureFlags] = useState<FeatureFlagItem[]>([]);
 
   // 2. SMS & Notifications
@@ -209,6 +222,7 @@ export default function SuperAdminConsolePage() {
           ratesRes,
           keysRes,
           subPayRes,
+          releasesRes,
         ] = await Promise.allSettled([
           endpoints.platformAdmin.getAppVersions(),
           endpoints.platformAdmin.getFeatureFlags(),
@@ -225,6 +239,9 @@ export default function SuperAdminConsolePage() {
           endpoints.platformAdmin.getSubscriptionRates(),
           endpoints.platformAdmin.getApiKeys(),
           endpoints.platformAdmin.getSubscriptionPaymentRequests(),
+          endpoints.platformAdmin.getAppReleases
+            ? endpoints.platformAdmin.getAppReleases()
+            : Promise.resolve([]),
         ]);
 
         if (versRes.status === "fulfilled" && versRes.value) setAppVersions(versRes.value);
@@ -255,6 +272,9 @@ export default function SuperAdminConsolePage() {
         if (subPayRes.status === "fulfilled" && Array.isArray(subPayRes.value)) {
           setSubscriptionPaymentRequests(subPayRes.value);
         }
+        if (releasesRes.status === "fulfilled" && Array.isArray(releasesRes.value)) {
+          setAppReleases(releasesRes.value);
+        }
       } catch (err: any) {
         console.error("Failed to load platform admin settings:", err);
       } finally {
@@ -264,6 +284,23 @@ export default function SuperAdminConsolePage() {
 
     loadAllData();
   }, [isPlatformSuperAdmin]);
+
+  const pendingReleasesCount = appReleases.filter(
+    (r) => r.status === "AWAITING_BUILD_APPROVAL" || r.status === "AWAITING_PUBLISH_APPROVAL"
+  ).length;
+
+  const refreshAppReleases = async () => {
+    try {
+      const [relList, verCfg] = await Promise.all([
+        endpoints.platformAdmin.getAppReleases(),
+        endpoints.platformAdmin.getAppVersions(),
+      ]);
+      if (Array.isArray(relList)) setAppReleases(relList);
+      if (verCfg) setAppVersions(verCfg);
+    } catch {
+      // ignore transient refresh failure
+    }
+  };
 
   // 1. Ghost Support Mode / User Impersonation
   const handleImpersonateUser = (user: PlatformUserItem) => {
@@ -723,6 +760,7 @@ export default function SuperAdminConsolePage() {
       <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200 pb-px scrollbar-none">
         {[
           { id: "SETTINGS_FEATURES", label: "App & Feature Flags", icon: Sliders },
+          { id: "APP_RELEASES", label: `App Releases (${pendingReleasesCount})`, icon: Smartphone, badge: pendingReleasesCount },
           { id: "SOCIETIES_LIFECYCLE", label: `Societies (${societies.length})`, icon: Building2 },
           { id: "USERS_PROFILES", label: "Users & Ghost Mode", icon: Users },
           { id: "MAKER_CHECKER", label: `Approvals (${pendingApprovalsCount})`, icon: CheckSquare, badge: pendingApprovalsCount },
@@ -861,6 +899,16 @@ export default function SuperAdminConsolePage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* TAB CONTENT: 1b. Two-Gate App Releases & Distribution */}
+      {activeTab === "APP_RELEASES" && (
+        <AppReleaseGovernancePanel
+          releases={appReleases}
+          societies={societies}
+          onRefresh={refreshAppReleases}
+          showToast={showToast}
+        />
       )}
 
       {/* TAB CONTENT: 2. Societies Lifecycle & Freeze */}

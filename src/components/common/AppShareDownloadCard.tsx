@@ -241,6 +241,15 @@ export function AppShareDownloadCard({
             </div>
           )}
 
+          {metadata?.releaseNotes && (
+            <div className="p-3 rounded-xl bg-white/90 border border-slate-200 text-xs text-slate-700 space-y-1">
+              <div className="font-bold text-[#070235] text-[11px] uppercase tracking-wider">
+                What&apos;s New in v{metadata.versionName}
+              </div>
+              <p className="whitespace-pre-line text-[11px] leading-relaxed">{metadata.releaseNotes}</p>
+            </div>
+          )}
+
           {metadata?.sha256 && (
             <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
               <ShieldCheck className="w-3.5 h-3.5 text-[#006a61]" />

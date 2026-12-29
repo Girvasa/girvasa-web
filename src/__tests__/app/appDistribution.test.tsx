@@ -116,6 +116,18 @@ describe("Mobile App Distribution, QR Code & Post-Registration Sharing", () => {
     expect(screen.queryByText(/iPhone install link is not published yet/i)).not.toBeInTheDocument();
   });
 
+  it("renders developer release notes when provided on distribution metadata", async () => {
+    vi.spyOn(endpoints.appDistribution, "getLatest").mockResolvedValue({
+      ...AVAILABLE_METADATA,
+      releaseNotes: "- Faster gate intercom audio\n- Added UPI receipt sharing",
+    });
+
+    render(<AppShareDownloadCard societyName="Emerald Heights" environment="dev" />);
+
+    expect(await screen.findByText(/What's New in v1\.0\.0/i)).toBeInTheDocument();
+    expect(screen.getByText(/Faster gate intercom audio/i)).toBeInTheDocument();
+  });
+
   it("renders clear unconfigured guidance when CDN distribution metadata is unavailable", async () => {
     vi.spyOn(endpoints.appDistribution, "getLatest").mockResolvedValue({
       environment: "dev",
