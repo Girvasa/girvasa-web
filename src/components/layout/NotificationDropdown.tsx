@@ -118,7 +118,11 @@ export const NotificationDropdown: React.FC = () => {
     // Deep link routing
     const refType = item.referenceType?.toUpperCase() || "";
     const notifType = item.notificationType?.toUpperCase() || "";
-    if (refType.includes("JOIN_REQUEST") || notifType.includes("JOIN_REQUEST")) {
+    if (refType === "APP_RELEASE_GATE") {
+      router.push(`/platform/admin?tab=APP_RELEASES${item.referenceId ? `&releaseId=${item.referenceId}` : ""}`);
+    } else if (refType === "APP_RELEASE" || notifType === "APP_UPDATE_AVAILABLE") {
+      router.push("/download");
+    } else if (refType.includes("JOIN_REQUEST") || notifType.includes("JOIN_REQUEST")) {
       router.push("/residents?tab=requests");
     } else if (refType.includes("BILL") || refType.includes("INVOICE")) {
       router.push("/billing");

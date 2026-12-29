@@ -12,6 +12,10 @@ export interface AppVersionConfig {
   playStoreUrl: string;
   appStoreUrl: string;
   maintenanceNotice: string;
+  minAndroidBuildNumber?: number;
+  latestAndroidBuildNumber?: number;
+  minIosBuildNumber?: number;
+  latestIosBuildNumber?: number;
 }
 
 export interface FeatureFlagItem {

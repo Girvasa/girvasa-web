@@ -171,8 +171,8 @@ export default function BillingPage() {
             payDateSubtitle: isPaid
               ? "Paid • No Dues"
               : isOverdue
-              ? `${b.daysOverdue ?? 1}d Overdue`
-              : "Awaiting Settlement",
+                ? `${b.daysOverdue ?? 1}d Overdue`
+                : "Awaiting Settlement",
             status: isPaid ? "PAID" : isOverdue ? "OVERDUE" : "CHQ_CLEARING",
             statusBadge: b.status,
             periodName: b.billingPeriodName || b.periodName,
@@ -213,7 +213,7 @@ export default function BillingPage() {
         if (!Number.isNaN(pct)) setLateFeePercentage(pct);
         if (!Number.isNaN(grace)) setLateFeeGraceDays(grace);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [canAccessBilling, activeSocietyId]);
 
   if (!canAccessBilling) {
@@ -379,10 +379,10 @@ export default function BillingPage() {
               <span className="px-1.5 py-0.5 rounded bg-[#86f2e4]/30 text-[#006f66] text-xs font-bold">
                 {ledger.length > 0
                   ? Math.round(
-                      (ledger.filter((r) => r.status === "PAID").reduce((acc, r) => acc + r.netPayable, 0) /
-                        Math.max(1, ledger.reduce((acc, r) => acc + r.netPayable, 0))) *
-                        1000
-                    ) / 10
+                    (ledger.filter((r) => r.status === "PAID").reduce((acc, r) => acc + r.netPayable, 0) /
+                      Math.max(1, ledger.reduce((acc, r) => acc + r.netPayable, 0))) *
+                    1000
+                  ) / 10
                   : 0}
                 %
               </span>
@@ -395,18 +395,17 @@ export default function BillingPage() {
             <div
               className="bg-[#006a61] h-2 rounded-full"
               style={{
-                width: `${
-                  ledger.length > 0
-                    ? Math.min(
-                        100,
-                        Math.round(
-                          (ledger.filter((r) => r.status === "PAID").reduce((acc, r) => acc + r.netPayable, 0) /
-                            Math.max(1, ledger.reduce((acc, r) => acc + r.netPayable, 0))) *
-                            100
-                        )
-                      )
-                    : 0
-                }%`,
+                width: `${ledger.length > 0
+                  ? Math.min(
+                    100,
+                    Math.round(
+                      (ledger.filter((r) => r.status === "PAID").reduce((acc, r) => acc + r.netPayable, 0) /
+                        Math.max(1, ledger.reduce((acc, r) => acc + r.netPayable, 0))) *
+                      100
+                    )
+                  )
+                  : 0
+                  }%`,
               }}
             ></div>
           </div>
@@ -505,13 +504,12 @@ export default function BillingPage() {
                     : "No Active Billing Cycle"}
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-lg text-xs font-semibold ${
-                    displayPeriod?.status === "OPEN"
-                      ? "bg-[#86f2e4]/30 text-[#006f66]"
-                      : displayPeriod
+                  className={`px-2 py-0.5 rounded-lg text-xs font-semibold ${displayPeriod?.status === "OPEN"
+                    ? "bg-[#86f2e4]/30 text-[#006f66]"
+                    : displayPeriod
                       ? "bg-amber-100 text-amber-800"
                       : "bg-slate-100 text-slate-600"
-                  }`}
+                    }`}
                 >
                   {displayPeriod ? displayPeriod.status : "SETUP REQUIRED"}
                 </span>
@@ -519,8 +517,8 @@ export default function BillingPage() {
               <p className="text-xs text-slate-500 mt-0.5">
                 {displayPeriod
                   ? `Service Period: ${formatDate(displayPeriod.periodStart)} – ${formatDate(
-                      displayPeriod.periodEnd
-                    )} • Due Date: ${formatDate(displayPeriod.dueDate)}`
+                    displayPeriod.periodEnd
+                  )} • Due Date: ${formatDate(displayPeriod.dueDate)}`
                   : "Create and open a billing period in the wizard to preview unit charges and generate society bills."}
               </p>
             </div>
@@ -530,11 +528,11 @@ export default function BillingPage() {
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               {latestRun
                 ? `${latestRun.generatedBills} Bills Generated • ${latestRun.failedUnits} Failed (${formatCurrency(
-                    latestRun.totalAmount
-                  )})`
+                  latestRun.totalAmount
+                )})`
                 : ledger.length > 0
-                ? `${ledger.length} Bills Loaded • ${activeChargeHeads.length} Active Charge Heads`
-                : `${activeChargeHeads.length} Active Charge Heads Configured`}
+                  ? `${ledger.length} Bills Loaded • ${activeChargeHeads.length} Active Charge Heads`
+                  : `${activeChargeHeads.length} Active Charge Heads Configured`}
             </span>
           </div>
         </div>
@@ -569,18 +567,16 @@ export default function BillingPage() {
             {/* Step 1 */}
             <div className="flex items-center gap-1.5 shrink-0">
               <div
-                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                  step1Done
-                    ? "bg-[#006a61] text-white"
-                    : "bg-[#070235] text-white"
-                }`}
+                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${step1Done
+                  ? "bg-[#006a61] text-white"
+                  : "bg-[#070235] text-white"
+                  }`}
               >
                 {step1Done ? "✓" : "1"}
               </div>
               <span
-                className={`text-xs font-semibold ${
-                  step1Done ? "text-slate-900" : "text-[#070235] font-bold"
-                }`}
+                className={`text-xs font-semibold ${step1Done ? "text-slate-900" : "text-[#070235] font-bold"
+                  }`}
               >
                 1. Billing Period
               </span>
@@ -590,24 +586,22 @@ export default function BillingPage() {
             {/* Step 2 */}
             <div className="flex items-center gap-1.5 shrink-0">
               <div
-                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                  step2Done
-                    ? "bg-[#006a61] text-white"
-                    : step1Done
+                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${step2Done
+                  ? "bg-[#006a61] text-white"
+                  : step1Done
                     ? "bg-[#070235] text-white"
                     : "bg-slate-200 text-slate-500"
-                }`}
+                  }`}
               >
                 {step2Done ? "✓" : "2"}
               </div>
               <span
-                className={`text-xs font-semibold ${
-                  step2Done
-                    ? "text-slate-900"
-                    : step1Done
+                className={`text-xs font-semibold ${step2Done
+                  ? "text-slate-900"
+                  : step1Done
                     ? "text-[#070235] font-bold"
                     : "text-slate-400"
-                }`}
+                  }`}
               >
                 2. Charge Heads &amp; Rates
               </span>
@@ -617,24 +611,22 @@ export default function BillingPage() {
             {/* Step 3 */}
             <div className="flex items-center gap-1.5 shrink-0">
               <div
-                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                  step3Done
-                    ? "bg-[#006a61] text-white"
-                    : step1Done && step2Done
+                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${step3Done
+                  ? "bg-[#006a61] text-white"
+                  : step1Done && step2Done
                     ? "bg-[#070235] text-white"
                     : "bg-slate-200 text-slate-500"
-                }`}
+                  }`}
               >
                 {step3Done ? "✓" : "3"}
               </div>
               <span
-                className={`text-xs font-semibold ${
-                  step3Done
-                    ? "text-slate-900"
-                    : step1Done && step2Done
+                className={`text-xs font-semibold ${step3Done
+                  ? "text-slate-900"
+                  : step1Done && step2Done
                     ? "text-[#070235] font-bold"
                     : "text-slate-400"
-                }`}
+                  }`}
               >
                 3. Calculation Preview
               </span>
@@ -644,11 +636,10 @@ export default function BillingPage() {
             {/* Step 4 */}
             <div className="flex items-center gap-1.5 shrink-0">
               <div
-                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                  step4Done
-                    ? "bg-[#006a61] text-white"
-                    : "bg-slate-200 text-slate-500"
-                }`}
+                className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${step4Done
+                  ? "bg-[#006a61] text-white"
+                  : "bg-slate-200 text-slate-500"
+                  }`}
               >
                 {step4Done ? "✓" : "4"}
               </div>
@@ -781,8 +772,8 @@ export default function BillingPage() {
               {search || wingFilter !== "all" || statusFilter !== "all"
                 ? "No billing records match the active filter criteria."
                 : canGenerateBills
-                ? "No maintenance assessments have been issued for this cycle yet. Use '+ Run Bill Generation Wizard' above to generate bills."
-                : "No maintenance assessments have been issued for this cycle yet."}
+                  ? "No maintenance assessments have been issued for this cycle yet. Use '+ Run Bill Generation Wizard' above to generate bills."
+                  : "No maintenance assessments have been issued for this cycle yet."}
             </p>
           </div>
         ) : (
@@ -809,225 +800,220 @@ export default function BillingPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-              {filteredRows.map((row) => (
-                <tr
-                  key={row.id}
-                  className={`h-16 hover:bg-[#f2f3ff]/60 transition-colors ${
-                    row.isOverdue ? "bg-[#ffdad6]/20 hover:bg-[#ffdad6]/30" : ""
-                  }`}
-                >
-                  <td className="px-4 text-center">
-                    <input
-                      type="checkbox"
-                      checked={selectedRowIds.includes(row.id)}
-                      onChange={() => toggleRow(row.id)}
-                      className="h-4 w-4 rounded accent-[#070235] cursor-pointer"
-                    />
-                  </td>
-                  <td className="px-4">
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className={`h-9 w-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
-                          row.isOverdue
-                            ? "bg-[#ffdad6] text-[#93000a]"
-                            : "bg-[#eaedff] text-[#070235]"
+                  {filteredRows.map((row) => (
+                    <tr
+                      key={row.id}
+                      className={`h-16 hover:bg-[#f2f3ff]/60 transition-colors ${row.isOverdue ? "bg-[#ffdad6]/20 hover:bg-[#ffdad6]/30" : ""
                         }`}
-                      >
-                        {row.unit}
-                      </div>
-                      <div className="flex flex-col">
-                        <div className="flex items-center gap-1">
-                          <span className="font-bold text-slate-900">{row.member}</span>
-                          {row.isRented && (
-                            <span className="px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">
-                              Rented
+                    >
+                      <td className="px-4 text-center">
+                        <input
+                          type="checkbox"
+                          checked={selectedRowIds.includes(row.id)}
+                          onChange={() => toggleRow(row.id)}
+                          className="h-4 w-4 rounded accent-[#070235] cursor-pointer"
+                        />
+                      </td>
+                      <td className="px-4">
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className={`h-9 w-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${row.isOverdue
+                              ? "bg-[#ffdad6] text-[#93000a]"
+                              : "bg-[#eaedff] text-[#070235]"
+                              }`}
+                          >
+                            {row.unit}
+                          </div>
+                          <div className="flex flex-col">
+                            <div className="flex items-center gap-1">
+                              <span className="font-bold text-slate-900">{row.member}</span>
+                              {row.isRented && (
+                                <span className="px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">
+                                  Rented
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[11px] text-slate-500">{row.occupancy}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4">
+                        <div className="flex flex-col gap-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-500">
+                              Maint: <strong className="text-slate-900 font-semibold">₹{row.maint}</strong>
                             </span>
+                            <span className="text-slate-300">|</span>
+                            <span className="text-slate-500">
+                              Sink: <strong className="text-slate-900 font-semibold">₹{row.sinking}</strong>
+                            </span>
+                            <span className="text-slate-300">|</span>
+                            <span className="text-slate-500">
+                              Rep: <strong className="text-slate-900 font-semibold">₹{row.repair}</strong>
+                            </span>
+                          </div>
+                          <div className="text-slate-500 text-[11px]">
+                            Park: ₹{row.parking} • NOC: ₹{row.noc}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 text-right tabular-nums">
+                        {row.arrears > 0 || (row.interest ?? 0) > 0 ? (
+                          <div className="flex flex-col items-end">
+                            <span className="font-bold text-[#ba1a1a]">₹{row.arrears.toLocaleString()}</span>
+                            {(row.interest ?? 0) > 0 && (
+                              <span className="text-[10px] font-semibold text-[#ba1a1a]">
+                                + Late Fee ₹{(row.interest ?? 0).toLocaleString()}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-[#006a61] font-semibold">₹0.00</span>
+                        )}
+                      </td>
+                      <td className="px-4 text-right tabular-nums">
+                        <span
+                          className={`font-bold text-sm ${row.isOverdue ? "text-[#ba1a1a]" : "text-slate-900"
+                            }`}
+                        >
+                          ₹{row.netPayable.toLocaleString()}
+                        </span>
+                      </td>
+                      <td className="px-4">
+                        <div className="flex flex-col">
+                          <span className={row.isOverdue ? "text-[#ba1a1a] font-semibold" : "text-slate-900"}>
+                            {row.dueDate}
+                          </span>
+                          <span
+                            className={`text-[11px] ${row.isOverdue ? "text-[#ba1a1a] font-semibold" : "text-[#006a61]"
+                              }`}
+                          >
+                            {row.payDateSubtitle}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4">
+                        <div className="flex flex-col gap-0.5 items-start">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 ${row.status === "PAID"
+                              ? "bg-[#86f2e4]/30 text-[#006f66]"
+                              : row.status === "OVERDUE"
+                                ? "bg-[#ffdad6] text-[#93000a]"
+                                : "bg-[#e2e7ff] text-slate-800"
+                              }`}
+                          >
+                            {row.status === "PAID" && <Check className="w-3 h-3" />}
+                            {row.status === "OVERDUE" && <AlertTriangle className="w-3 h-3" />}
+                            {row.statusBadge}
+                          </span>
+                          <span className="text-[11px] text-slate-400">{row.channelRef}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {/* Row actions */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedBill(row);
+                              setIsBillModalOpen(true);
+                            }}
+                            title="Inspect Invoice Dossier"
+                            aria-label="Inspect Invoice Dossier"
+                            className="h-8 px-2.5 bg-[#f2f3ff] hover:bg-[#eaedff] text-[#070235] rounded-lg font-semibold flex items-center gap-1"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Invoice</span>
+                          </button>
+                          {row.receiptNumber && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedBill(row);
+                                setIsBillModalOpen(true);
+                              }}
+                              className="h-8 px-2.5 bg-[#f2f3ff] hover:bg-[#eaedff] text-[#006a61] rounded-lg font-semibold flex items-center gap-1"
+                            >
+                              <Receipt className="w-3.5 h-3.5" />
+                              <span>{row.receiptNumber}</span>
+                            </button>
+                          )}
+                          {row.isOverdue && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenCollect(row)}
+                              className="h-8 px-2.5 bg-[#070235] text-white hover:bg-[#1e1b4b] rounded-lg font-semibold flex items-center gap-1"
+                            >
+                              <CreditCard className="w-3.5 h-3.5" />
+                              <span>Pay</span>
+                            </button>
+                          )}
+                          {canWaiveLateFee && (row.interest ?? 0) > 0 && row.status !== "PAID" && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const reason = window.prompt(
+                                  `Waive late fee of ₹${row.interest} on Unit ${row.unit}? Enter reason:`,
+                                  "Approved goodwill waiver"
+                                );
+                                if (!reason || !reason.trim()) return;
+                                try {
+                                  await endpoints.billing.waiveLateFee(row.id, reason.trim());
+                                  await fetchLiveBills();
+                                } catch (err: any) {
+                                  alert(err?.detail || err?.message || "Failed to waive late fee.");
+                                }
+                              }}
+                              className="h-8 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg font-semibold"
+                            >
+                              Waive Fee
+                            </button>
                           )}
                         </div>
-                        <span className="text-[11px] text-slate-500">{row.occupancy}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4">
-                    <div className="flex flex-col gap-0.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-slate-500">
-                          Maint: <strong className="text-slate-900 font-semibold">₹{row.maint}</strong>
-                        </span>
-                        <span className="text-slate-300">|</span>
-                        <span className="text-slate-500">
-                          Sink: <strong className="text-slate-900 font-semibold">₹{row.sinking}</strong>
-                        </span>
-                        <span className="text-slate-300">|</span>
-                        <span className="text-slate-500">
-                          Rep: <strong className="text-slate-900 font-semibold">₹{row.repair}</strong>
-                        </span>
-                      </div>
-                      <div className="text-slate-500 text-[11px]">
-                        Park: ₹{row.parking} • NOC: ₹{row.noc}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 text-right tabular-nums">
-                    {row.arrears > 0 || (row.interest ?? 0) > 0 ? (
-                      <div className="flex flex-col items-end">
-                        <span className="font-bold text-[#ba1a1a]">₹{row.arrears.toLocaleString()}</span>
-                        {(row.interest ?? 0) > 0 && (
-                          <span className="text-[10px] font-semibold text-[#ba1a1a]">
-                            + Late Fee ₹{(row.interest ?? 0).toLocaleString()}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-[#006a61] font-semibold">₹0.00</span>
-                    )}
-                  </td>
-                  <td className="px-4 text-right tabular-nums">
-                    <span
-                      className={`font-bold text-sm ${
-                        row.isOverdue ? "text-[#ba1a1a]" : "text-slate-900"
-                      }`}
-                    >
-                      ₹{row.netPayable.toLocaleString()}
-                    </span>
-                  </td>
-                  <td className="px-4">
-                    <div className="flex flex-col">
-                      <span className={row.isOverdue ? "text-[#ba1a1a] font-semibold" : "text-slate-900"}>
-                        {row.dueDate}
-                      </span>
-                      <span
-                        className={`text-[11px] ${
-                          row.isOverdue ? "text-[#ba1a1a] font-semibold" : "text-[#006a61]"
-                        }`}
-                      >
-                        {row.payDateSubtitle}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-4">
-                    <div className="flex flex-col gap-0.5 items-start">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 ${
-                          row.status === "PAID"
-                            ? "bg-[#86f2e4]/30 text-[#006f66]"
-                            : row.status === "OVERDUE"
-                            ? "bg-[#ffdad6] text-[#93000a]"
-                            : "bg-[#e2e7ff] text-slate-800"
-                        }`}
-                      >
-                        {row.status === "PAID" && <Check className="w-3 h-3" />}
-                        {row.status === "OVERDUE" && <AlertTriangle className="w-3 h-3" />}
-                        {row.statusBadge}
-                      </span>
-                      <span className="text-[11px] text-slate-400">{row.channelRef}</span>
-                    </div>
-                  </td>
-                  <td className="px-4 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      {/* Row actions */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedBill(row);
-                          setIsBillModalOpen(true);
-                        }}
-                        title="Inspect Invoice Dossier"
-                        aria-label="Inspect Invoice Dossier"
-                        className="h-8 px-2.5 bg-[#f2f3ff] hover:bg-[#eaedff] text-[#070235] rounded-lg font-semibold flex items-center gap-1"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Invoice</span>
-                      </button>
-                      {row.receiptNumber && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedBill(row);
-                            setIsBillModalOpen(true);
-                          }}
-                          className="h-8 px-2.5 bg-[#f2f3ff] hover:bg-[#eaedff] text-[#006a61] rounded-lg font-semibold flex items-center gap-1"
-                        >
-                          <Receipt className="w-3.5 h-3.5" />
-                          <span>{row.receiptNumber}</span>
-                        </button>
-                      )}
-                      {row.isOverdue && (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenCollect(row)}
-                          className="h-8 px-2.5 bg-[#070235] text-white hover:bg-[#1e1b4b] rounded-lg font-semibold flex items-center gap-1"
-                        >
-                          <CreditCard className="w-3.5 h-3.5" />
-                          <span>Pay</span>
-                        </button>
-                      )}
-                      {canWaiveLateFee && (row.interest ?? 0) > 0 && row.status !== "PAID" && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const reason = window.prompt(
-                              `Waive late fee of ₹${row.interest} on Unit ${row.unit}? Enter reason:`,
-                              "Approved goodwill waiver"
-                            );
-                            if (!reason || !reason.trim()) return;
-                            try {
-                              await endpoints.billing.waiveLateFee(row.id, reason.trim());
-                              await fetchLiveBills();
-                            } catch (err: any) {
-                              alert(err?.detail || err?.message || "Failed to waive late fee.");
-                            }
-                          }}
-                          className="h-8 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg font-semibold"
-                        >
-                          Waive Fee
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-        {/* Batch Actions Tray & Selection Bar */}
-        <div className="p-4 bg-[#f2f3ff] flex flex-col md:flex-row items-center justify-between gap-3 text-xs border-t border-slate-200">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full md:w-auto">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#ba1a1a] animate-pulse shrink-0"></span>
-              <span className="font-bold text-slate-900">
-                {selectedRowIds.length} Overdue Units Selected
-              </span>
-              <span className="text-slate-500">(Total Default: ₹1,60,000)</span>
-            </div>
-            <div className="hidden sm:flex items-center gap-2">
-            </div>
-          </div>
+            {/* Batch Actions Tray & Selection Bar */}
+            <div className="p-4 bg-[#f2f3ff] flex flex-col md:flex-row items-center justify-between gap-3 text-xs border-t border-slate-200">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full md:w-auto">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#ba1a1a] animate-pulse shrink-0"></span>
+                  <span className="font-bold text-slate-900">
+                    {selectedRowIds.length} Overdue Units Selected
+                  </span>
+                  <span className="text-slate-500">(Total Default: ₹1,60,000)</span>
+                </div>
+                <div className="hidden sm:flex items-center gap-2">
+                </div>
+              </div>
 
-          <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 shrink-0 w-full md:w-auto text-slate-500">
-            <span>Showing 1 to {filteredRows.length} of {ledger.length} records</span>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                disabled
-                className="h-8 w-8 rounded-lg bg-slate-200 text-slate-400 flex items-center justify-center cursor-not-allowed"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button type="button" className="h-8 w-8 rounded-lg bg-[#070235] text-white font-bold flex items-center justify-center">
-                1
-              </button>
-              <button
-                type="button"
-                className="h-8 w-8 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+              <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 shrink-0 w-full md:w-auto text-slate-500">
+                <span>Showing 1 to {filteredRows.length} of {ledger.length} records</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled
+                    className="h-8 w-8 rounded-lg bg-slate-200 text-slate-400 flex items-center justify-center cursor-not-allowed"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button type="button" className="h-8 w-8 rounded-lg bg-[#070235] text-white font-bold flex items-center justify-center">
+                    1
+                  </button>
+                  <button
+                    type="button"
+                    className="h-8 w-8 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-        </>
+          </>
         )}
       </div>
 
