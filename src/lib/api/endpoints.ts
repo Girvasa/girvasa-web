@@ -69,7 +69,11 @@ import {
   RenewSubscriptionRequest,
 } from "@/types/subscription";
 import { PlatformWatchMetricsResponse } from "@/types/platform";
-import { AppDistributionMetadata } from "@/types/appDistribution";
+import {
+  AppDistributionMetadata,
+  AppReleaseItem,
+  AppReleasePublishResult,
+} from "@/types/appDistribution";
 import {
   AppVersionConfig,
   FeatureFlagItem,
@@ -577,6 +581,20 @@ export const endpoints = {
       api.get<AppVersionConfig>("/platform/admin/app-versions", { skipTenant: true }),
     updateAppVersions: (data: Partial<AppVersionConfig>) =>
       api.patch<AppVersionConfig>("/platform/admin/app-versions", data, { skipTenant: true }),
+    getAppReleases: (params?: { env?: string; status?: string }) =>
+      api.get<AppReleaseItem[]>("/platform/admin/app-releases", { params, skipTenant: true }),
+    approveAppReleaseBuild: (
+      id: string,
+      data?: { androidEnabled?: boolean; iosEnabled?: boolean; comment?: string }
+    ) => api.post<AppReleaseItem>(`/platform/admin/app-releases/${id}/approve-build`, data ?? {}, { skipTenant: true }),
+    rejectAppReleaseBuild: (id: string, reason: string) =>
+      api.post<AppReleaseItem>(`/platform/admin/app-releases/${id}/reject-build`, { reason }, { skipTenant: true }),
+    publishAppRelease: (id: string, data: Record<string, any>) =>
+      api.post<AppReleasePublishResult>(`/platform/admin/app-releases/${id}/publish`, data, { skipTenant: true }),
+    rejectAppReleasePublish: (id: string, reason: string) =>
+      api.post<AppReleaseItem>(`/platform/admin/app-releases/${id}/reject-publish`, { reason }, { skipTenant: true }),
+    rollbackAppRelease: (id: string, reason: string) =>
+      api.post<AppReleaseItem>(`/platform/admin/app-releases/${id}/rollback`, { reason }, { skipTenant: true }),
     getFeatureFlags: () =>
       api.get<FeatureFlagItem[]>("/platform/admin/feature-flags", { skipTenant: true }),
     toggleFeatureFlag: (key: string, enabled: boolean) =>

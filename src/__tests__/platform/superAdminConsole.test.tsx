@@ -42,6 +42,7 @@ describe("Super Admin Console Page", () => {
     vi.spyOn(endpoints.platformAdmin, "getSubscriptionRates").mockResolvedValue(DEV_SUBSCRIPTION_RATES);
     vi.spyOn(endpoints.platformAdmin, "getApiKeys").mockResolvedValue(DEV_API_KEY_INTEGRATIONS);
     vi.spyOn(endpoints.platformAdmin, "getSubscriptionPaymentRequests").mockResolvedValue([]);
+    vi.spyOn(endpoints.platformAdmin, "getAppReleases").mockResolvedValue([]);
     vi.spyOn(endpoints.platformAdmin, "getWhatsAppStatus").mockResolvedValue({
       configured: true,
       instance: "girvasa",
@@ -330,5 +331,103 @@ describe("Super Admin Console Page", () => {
       );
     });
     expect(await screen.findByText(/Firebase FCM is not configured on backend/i)).toBeDefined();
+  });
+
+  it("should render Two-Gate App Releases tab and allow Gate 1 build approval and Gate 2 publish", async () => {
+    const gate1Release: any = {
+      id: "rel-gate-1",
+      environment: "prod",
+      versionName: "1.2.0",
+      buildNumber: 105,
+      gitSha: "a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4",
+      branchName: "main",
+      repository: "Girvasa/girvasa-mobile",
+      status: "AWAITING_BUILD_APPROVAL",
+      updateUrgency: "RECOMMENDED",
+      developerReleaseNotes: "- Faster Gate Intercom\n- Fixed UPI receipt sharing",
+      releaseNotes: "- Faster Gate Intercom\n- Fixed UPI receipt sharing",
+      androidEnabled: true,
+      androidStatus: "PENDING",
+      iosEnabled: true,
+      iosStatus: "PENDING",
+      targetScope: "ALL",
+      targetAudience: "ALL",
+      submittedByActor: "github-actions",
+      submittedAt: "2026-12-29T10:00:00Z",
+      outdatedDeviceCount: 12,
+      createdAt: "2026-12-29T10:00:00Z",
+      updatedAt: "2026-12-29T10:00:00Z",
+    };
+    const gate2Release: any = {
+      ...gate1Release,
+      id: "rel-gate-2",
+      versionName: "1.1.9",
+      buildNumber: 104,
+      status: "AWAITING_PUBLISH_APPROVAL",
+      androidStatus: "SUCCEEDED",
+      iosStatus: "SUCCEEDED",
+      androidSha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      outdatedDeviceCount: 27,
+    };
+
+    vi.spyOn(endpoints.platformAdmin, "getAppReleases").mockResolvedValue([gate1Release, gate2Release]);
+    const approveBuildSpy = vi
+      .spyOn(endpoints.platformAdmin, "approveAppReleaseBuild")
+      .mockResolvedValue({ ...gate1Release, status: "BUILDING" });
+    const publishSpy = vi
+      .spyOn(endpoints.platformAdmin, "publishAppRelease")
+      .mockResolvedValue({
+        release: { ...gate2Release, status: "PUBLISHED" },
+        inAppNotificationsCreated: 27,
+        pushTargetedDevices: 27,
+        pushDeliveredCount: 25,
+        fcmConfigured: true,
+      });
+
+    vi.spyOn(usePermissionModule, "usePermission").mockReturnValue({
+      isPlatformSuperAdmin: true,
+      isPlatformAdmin: true,
+      isSocietyAdmin: true,
+      isAccountant: true,
+      isWebAuthorized: true,
+      permissions: ["*"],
+      roles: ["PLATFORM_SUPER_ADMIN"],
+      hasPermission: vi.fn().mockReturnValue(true),
+      hasRole: vi.fn().mockReturnValue(true),
+      canAccessModule: vi.fn().mockReturnValue(true),
+    });
+
+    render(<SuperAdminConsolePage />);
+
+    const appReleasesTab = await screen.findByRole("button", { name: /App Releases/i });
+    fireEvent.click(appReleasesTab);
+
+    expect(await screen.findByText(/Two-Gate Production App Release Pipeline/i)).toBeDefined();
+    expect(screen.getByText(/v1\.2\.0 \(Build #105\)/i)).toBeDefined();
+    expect(screen.getByText(/27 Outdated Device\(s\) Eligible/i)).toBeDefined();
+
+    // Gate 1: Approve & Build
+    fireEvent.click(screen.getByRole("button", { name: /Approve & Build Android \+ iOS/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /Confirm & Trigger Build/i }));
+    await waitFor(() => {
+      expect(approveBuildSpy).toHaveBeenCalledWith("rel-gate-1", {
+        androidEnabled: true,
+        iosEnabled: true,
+      });
+    });
+
+    // Gate 2: Publish & Notify Outdated Users
+    fireEvent.click(screen.getByRole("button", { name: /Approve & Publish to Users/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /Publish Release Now/i }));
+    await waitFor(() => {
+      expect(publishSpy).toHaveBeenCalledWith(
+        "rel-gate-2",
+        expect.objectContaining({
+          notifyUsers: true,
+          updateUrgency: "RECOMMENDED",
+          targetScope: "ALL",
+        })
+      );
+    });
   });
 });
